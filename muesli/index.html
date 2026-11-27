@@ -1,0 +1,606 @@
+<title>Haferhain Nr. 7</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Haferhain Nr. 7: knuspriges Müsli mit Sauerkirsche, Kakaonibs und gerösteten Haselnüssen. Ohne Zuckerzusatz, 10 g Ballaststoffe pro 100 g.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: loud cherry hero with a CSS-built pouch, then calm milk-white sections that alternate text and product detail; one brand look by choice. */
+:root {
+  --cherry: #c2123f;
+  --cherry-deep: #8e0b2d;
+  --cocoa: #2a1610;
+  --sun: #ffd23f;
+  --milk: #fff8f4;
+  --blush: #fbe4e6;
+  --oat: #e8c88a;
+  --hazel: #a8672f;
+  --line: rgba(42, 22, 16, 0.14);
+  --display: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
+  --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --wrap: 1180px;
+  --gutter-l: max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r: max(16px, env(safe-area-inset-right, 0px));
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--milk); color: var(--cocoa); font-family: var(--body); font-size: 17px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 50; background: var(--cherry); }
+h1, h2, h3 { font-family: var(--display); line-height: 0.98; margin: 0; text-wrap: balance; letter-spacing: -0.02em; }
+p { margin: 0; }
+a { color: inherit; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding-left: var(--gutter-l); padding-right: var(--gutter-r); }
+.eyebrow { font-family: var(--mono); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  font: 700 17px var(--body); text-decoration: none; border-radius: 999px; padding: 15px 26px; border: 2px solid transparent;
+  cursor: pointer; transition: transform .15s ease, box-shadow .15s ease;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+.btn-sun { background: var(--sun); color: var(--cocoa); box-shadow: 0 6px 0 var(--cherry-deep); }
+.btn-sun:hover { box-shadow: 0 8px 0 var(--cherry-deep); }
+.btn-ghost { border-color: rgba(255, 248, 244, 0.6); color: var(--milk); }
+.btn-cocoa { background: var(--cocoa); color: var(--sun); }
+
+/* ---------- Hero ---------- */
+.hero {
+  background: var(--cherry); color: var(--milk); position: relative; overflow: hidden;
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 18px); padding-bottom: 72px;
+}
+.hero::after { /* oat-cluster speckle */
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .18;
+  background-image: radial-gradient(circle at 20% 30%, var(--sun) 0 2px, transparent 3px), radial-gradient(circle at 70% 80%, var(--milk) 0 1.5px, transparent 2.5px);
+  background-size: 46px 46px, 31px 31px;
+}
+nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; position: relative; z-index: 2; }
+.logo { font-family: var(--display); font-weight: 800; font-size: 24px; letter-spacing: -0.03em; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+.logo svg { width: 28px; height: 28px; }
+.navlinks { display: flex; gap: 26px; font-weight: 500; }
+.navlinks a { text-decoration: none; opacity: .9; }
+.navlinks a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+.nav-cta { padding: 10px 18px; font-size: 15px; box-shadow: none; }
+.hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center; margin-top: 56px; }
+.hero-copy { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.badge-new {
+  align-self: flex-start; background: var(--sun); color: var(--cocoa); font-family: var(--mono); font-size: 13px; font-weight: 500;
+  letter-spacing: .1em; text-transform: uppercase; padding: 6px 12px; border-radius: 6px; transform: rotate(-2deg);
+}
+.hero h1 { font-size: clamp(54px, 9.5vw, 128px); font-weight: 800; color: var(--sun); }
+.hero h1 em { font-style: normal; color: var(--milk); display: block; }
+.hero .lede { font-size: clamp(18px, 2vw, 21px); max-width: 30em; color: rgba(255, 248, 244, 0.92); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.price { font-family: var(--mono); font-size: 14px; color: rgba(255, 248, 244, 0.85); }
+.price strong { font-family: var(--display); font-size: 26px; color: var(--milk); margin-right: 6px; }
+.claims { display: flex; flex-wrap: wrap; gap: 10px 22px; list-style: none; padding: 0; margin: 4px 0 0; font-weight: 500; font-size: 15px; }
+.claims li { display: flex; align-items: center; gap: 8px; }
+.claims li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--sun); }
+
+/* CSS pouch */
+.pouch-stage { position: relative; display: grid; place-items: center; min-height: 460px; }
+.pouch {
+  position: relative; width: min(300px, 78vw); aspect-ratio: 3 / 4.2; max-width: 100%;
+  background: linear-gradient(160deg, var(--sun) 0%, #ffc61a 100%);
+  border-radius: 22px 22px 34px 34px; transform: rotate(6deg);
+  box-shadow: 0 30px 60px rgba(60, 0, 15, 0.45), inset 0 -10px 0 rgba(0,0,0,.06);
+  animation: float 6s ease-in-out infinite;
+  display: flex; flex-direction: column; padding: 26px 22px 22px; gap: 12px; color: var(--cocoa);
+}
+.pouch::before { /* sealed top */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 18px; border-radius: 22px 22px 0 0;
+  background: repeating-linear-gradient(90deg, rgba(42,22,16,.12) 0 3px, transparent 3px 7px);
+}
+.pouch .p-brand { font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: -0.03em; margin-top: 6px; }
+.pouch .p-num { font-family: var(--display); font-weight: 800; font-size: 96px; line-height: .8; color: var(--cherry); letter-spacing: -0.05em; }
+.pouch .p-name { font-weight: 700; font-size: 15px; line-height: 1.25; }
+.pouch .p-window {
+  flex: 1; border-radius: 120px 120px 16px 16px; border: 3px solid var(--cocoa); position: relative; overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 30%, var(--cherry) 0 7px, transparent 8px),
+    radial-gradient(circle at 62% 22%, var(--cocoa) 0 4px, transparent 5px),
+    radial-gradient(circle at 78% 58%, var(--cherry) 0 6px, transparent 7px),
+    radial-gradient(circle at 35% 70%, var(--hazel) 0 8px, transparent 9px),
+    radial-gradient(circle at 50% 45%, var(--hazel) 0 6px, transparent 7px),
+    radial-gradient(circle at 25% 52%, var(--cocoa) 0 3px, transparent 4px),
+    radial-gradient(circle at 70% 85%, var(--cocoa) 0 4px, transparent 5px),
+    repeating-radial-gradient(circle at 40% 60%, #f1d9a4 0 5px, #e2bf7c 5px 9px);
+}
+.pouch .p-foot { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; }
+.sticker {
+  position: absolute; top: 14%; right: 4%; width: 118px; height: 118px; border-radius: 50%;
+  background: var(--cocoa); color: var(--sun); display: grid; place-items: center; text-align: center;
+  font-family: var(--display); font-weight: 800; font-size: 17px; line-height: 1.05; transform: rotate(-12deg); z-index: 3;
+  box-shadow: 0 10px 24px rgba(0,0,0,.25);
+}
+.sticker span { display: block; font-size: 34px; }
+.crumb { position: absolute; border-radius: 40%; animation: float 7s ease-in-out infinite; }
+@keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -14px; } }
+
+/* ---------- Marquee ---------- */
+.marquee { background: var(--cocoa); color: var(--sun); overflow: hidden; padding-block: 16px; border-block: 4px solid var(--sun); }
+.marquee-track { display: flex; gap: 40px; width: max-content; animation: scroll 32s linear infinite; font-family: var(--display); font-weight: 700; font-size: 26px; white-space: nowrap; }
+.marquee-track span::after { content: "✦"; margin-left: 40px; color: var(--cherry); }
+@keyframes scroll { to { transform: translateX(-50%); } }
+
+/* ---------- Sections ---------- */
+section { padding-block: 96px; }
+.sec-head { display: flex; flex-direction: column; gap: 14px; max-width: 760px; margin-bottom: 48px; }
+.sec-head .eyebrow { color: var(--cherry); }
+.sec-head h2 { font-size: clamp(38px, 5.4vw, 66px); font-weight: 800; }
+.sec-head p { font-size: 19px; color: rgba(42,22,16,.78); max-width: 36em; }
+
+/* Ingredients */
+.mix { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+.mixbar { display: flex; height: 64px; border-radius: 14px; overflow: hidden; border: 2px solid var(--cocoa); }
+.mixbar div { height: 100%; transition: filter .2s; }
+.mixbar div:hover { filter: brightness(1.12); }
+.mixlist { list-style: none; padding: 0; margin: 28px 0 0; display: flex; flex-direction: column; }
+.mixlist li { display: grid; grid-template-columns: 18px 1fr auto; gap: 14px; align-items: baseline; padding-block: 12px; border-bottom: 1px solid var(--line); }
+.mixlist .sw { width: 14px; height: 14px; border-radius: 4px; align-self: center; }
+.mixlist strong { font-weight: 700; }
+.mixlist small { display: block; color: rgba(42,22,16,.65); font-size: 14px; }
+.mixlist .pct { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 15px; }
+.why { display: flex; flex-direction: column; gap: 26px; }
+.why-item { display: grid; grid-template-columns: 112px 1fr; gap: 18px; align-items: start; }
+.why-item .big { font-family: var(--display); font-weight: 800; font-size: 40px; color: var(--cherry); line-height: 1; font-variant-numeric: tabular-nums; }
+.why-item h3 { font-size: 22px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.01em; }
+.why-item p { color: rgba(42,22,16,.78); }
+
+/* Portion calculator */
+.calc-sec { background: var(--blush); }
+.calc { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 48px; align-items: center; }
+.calc-panel { background: var(--milk); border: 2px solid var(--cocoa); border-radius: 22px; padding: 32px; display: flex; flex-direction: column; gap: 22px; box-shadow: 8px 8px 0 var(--cherry); }
+.calc-panel label { font-weight: 700; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.calc-panel output { font-family: var(--display); font-size: 40px; font-weight: 800; color: var(--cherry); font-variant-numeric: tabular-nums; }
+input[type="range"] { width: 100%; accent-color: var(--cherry); height: 28px; }
+.milk-toggle { display: flex; gap: 8px; flex-wrap: wrap; }
+.milk-toggle button { font: 500 15px var(--body); border: 2px solid var(--cocoa); background: transparent; color: var(--cocoa); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+.milk-toggle button[aria-pressed="true"] { background: var(--cocoa); color: var(--sun); }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.stat { border-top: 3px solid var(--cocoa); padding-top: 10px; }
+.stat b { display: block; font-family: var(--display); font-size: 30px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat span { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: rgba(42,22,16,.7); }
+.calc-note { font-size: 13px; color: rgba(42,22,16,.6); }
+
+/* Rituals */
+.rituals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.ritual { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.bowl { aspect-ratio: 1; max-width: 100%; border-radius: 50%; position: relative; display: grid; place-items: center; overflow: hidden; }
+.bowl::after { content: ""; position: absolute; inset: 14%; border-radius: 50%; }
+.bowl-1 { background: var(--cocoa); }
+.bowl-1::after { background: radial-gradient(circle at 30% 35%, var(--cherry) 0 9px, transparent 10px), radial-gradient(circle at 65% 60%, var(--cherry) 0 8px, transparent 9px), radial-gradient(circle at 45% 70%, var(--hazel) 0 10px, transparent 11px), radial-gradient(circle at 58% 32%, var(--hazel) 0 7px, transparent 8px), repeating-radial-gradient(circle at 50% 50%, #fffaf2 0 6px, #f6ead8 6px 12px); }
+.bowl-2 { background: var(--sun); }
+.bowl-2::after { background: radial-gradient(circle at 40% 40%, var(--cherry) 0 12px, transparent 13px), radial-gradient(circle at 62% 55%, #fff 0 22px, transparent 23px), radial-gradient(circle at 35% 65%, var(--hazel) 0 8px, transparent 9px), repeating-radial-gradient(circle at 50% 50%, #f1d9a4 0 5px, #e2bf7c 5px 10px); }
+.bowl-3 { background: var(--cherry); }
+.bowl-3::after { background: radial-gradient(circle at 50% 50%, transparent 0 32%, rgba(42,22,16,.15) 33% 35%, transparent 36%), radial-gradient(circle at 35% 40%, var(--cocoa) 0 5px, transparent 6px), radial-gradient(circle at 60% 62%, var(--cocoa) 0 5px, transparent 6px), radial-gradient(circle at 62% 36%, var(--hazel) 0 9px, transparent 10px), repeating-radial-gradient(circle at 50% 50%, #ffe9ef 0 7px, #f9d4dc 7px 14px); }
+.ritual .eyebrow { color: var(--cherry); }
+.ritual h3 { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
+.ritual p { color: rgba(42,22,16,.78); }
+
+/* Nutrition */
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+.table-wrap { overflow-x: auto; border: 2px solid var(--cocoa); border-radius: 14px; background: #fff; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+caption { text-align: left; font-family: var(--display); font-weight: 800; font-size: 22px; padding: 18px 20px 6px; }
+th, td { padding: 11px 20px; text-align: left; border-bottom: 1px solid var(--line); font-size: 15px; }
+th { font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: rgba(42,22,16,.65); }
+td:not(:first-child), th:not(:first-child) { text-align: right; }
+tr.sub td:first-child { padding-left: 38px; color: rgba(42,22,16,.7); }
+tr:last-child td { border-bottom: 0; }
+.nutri { display: flex; gap: 4px; margin-top: 18px; align-items: center; }
+.nutri span { font-family: var(--display); font-weight: 800; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 8px; color: #fff; opacity: .35; font-size: 18px; }
+.nutri span.on { opacity: 1; width: 52px; height: 52px; font-size: 26px; }
+.badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.badges span { border: 2px solid var(--cocoa); border-radius: 999px; padding: 6px 14px; font-weight: 500; font-size: 15px; }
+
+/* Offer */
+.offer { background: var(--cocoa); color: var(--milk); position: relative; overflow: hidden; }
+.offer-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
+.offer h2 { font-size: clamp(42px, 6vw, 80px); font-weight: 800; color: var(--sun); }
+.offer p { font-size: 19px; color: rgba(255,248,244,.85); max-width: 32em; margin-top: 18px; }
+.countdown { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+.countdown div { background: rgba(255,248,244,.08); border: 1px solid rgba(255,210,63,.35); border-radius: 12px; padding: 10px 14px; min-width: 76px; text-align: center; }
+.countdown b { display: block; font-family: var(--display); font-size: 34px; font-weight: 800; color: var(--sun); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.countdown span { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,248,244,.7); }
+.signup { background: var(--sun); color: var(--cocoa); border-radius: 22px; padding: 30px; display: flex; flex-direction: column; gap: 14px; transform: rotate(-1.2deg); box-shadow: 10px 10px 0 var(--cherry); }
+.signup h3 { font-size: 30px; font-weight: 800; }
+.signup label { font-weight: 700; font-size: 15px; }
+.signup input[type="email"] { width: 100%; font: 500 17px var(--body); padding: 14px 16px; border-radius: 12px; border: 2px solid var(--cocoa); background: var(--milk); color: var(--cocoa); }
+.signup .row { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.signup .row input { margin-top: 4px; accent-color: var(--cherry); }
+.signup .err { color: var(--cherry-deep); font-weight: 700; font-size: 14px; }
+.code-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.code { font-family: var(--mono); font-size: 26px; font-weight: 500; background: var(--milk); border: 2px dashed var(--cocoa); border-radius: 10px; padding: 8px 14px; letter-spacing: .08em; user-select: all; }
+.copy { font: 700 15px var(--body); background: var(--cocoa); color: var(--sun); border: 0; border-radius: 999px; padding: 10px 16px; cursor: pointer; }
+
+/* FAQ */
+.faq { max-width: 820px; }
+details { border-bottom: 2px solid var(--cocoa); }
+summary { font-family: var(--display); font-weight: 700; font-size: 22px; padding-block: 20px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--cherry); font-size: 30px; line-height: .8; transition: transform .2s; }
+details[open] summary::after { transform: rotate(45deg); }
+details p { padding-bottom: 22px; color: rgba(42,22,16,.8); max-width: 40em; }
+
+/* Footer */
+footer { background: var(--cherry); color: var(--milk); padding-block: 56px 120px; }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px; align-items: flex-end; }
+.foot .logo { font-size: 44px; color: var(--sun); }
+.foot small { opacity: .8; font-size: 13px; display: block; max-width: 34em; }
+
+/* Mobile sticky buy bar */
+.buybar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: none;
+  background: var(--cocoa); color: var(--milk); align-items: center; justify-content: space-between; gap: 12px;
+  padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  padding-left: var(--gutter-l); padding-right: var(--gutter-r);
+  transform: translateY(110%); transition: transform .25s ease;
+}
+.buybar.show { transform: none; }
+.buybar .t { font-size: 14px; line-height: 1.3; }
+.buybar .t b { font-family: var(--display); font-size: 18px; color: var(--sun); display: block; }
+.buybar .btn { padding: 11px 18px; font-size: 15px; box-shadow: none; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .navlinks { display: none; }
+  .hero-grid, .mix, .calc, .facts, .offer-grid { grid-template-columns: 1fr; }
+  .hero-grid { margin-top: 32px; gap: 8px; }
+  .pouch-stage { min-height: 400px; }
+  .rituals { grid-template-columns: 1fr; gap: 40px; }
+  .ritual { display: grid; grid-template-columns: 120px 1fr; gap: 6px 20px; align-items: center; }
+  .ritual .bowl { grid-row: span 3; }
+  section { padding-block: 72px; }
+  .buybar { display: flex; }
+}
+@media (max-width: 520px) {
+  .stats { grid-template-columns: repeat(2, 1fr); row-gap: 18px; }
+  .ritual { grid-template-columns: 92px 1fr; }
+  .sticker { width: 96px; height: 96px; font-size: 14px; right: 0; }
+  .sticker span { font-size: 26px; }
+  .calc-panel { padding: 24px 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+}
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <nav aria-label="Hauptnavigation">
+      <a class="logo" href="#top" id="top">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffd23f" d="M16 2c5 6 5 12 0 18-5-6-5-12 0-18z"/><path fill="#ffd23f" d="M16 20c6-5 11-5 14-1-6 4-10 4-14 1zM16 20c-6-5-11-5-14-1 6 4 10 4 14 1z" opacity=".8"/><rect x="15" y="20" width="2" height="10" rx="1" fill="#fff8f4"/></svg>
+        Haferhain
+      </a>
+      <div class="navlinks">
+        <a href="#zutaten">Zutaten</a>
+        <a href="#portion">Portion</a>
+        <a href="#rituale">Rezepte</a>
+        <a href="#naehrwerte">Nährwerte</a>
+      </div>
+      <a class="btn btn-sun nav-cta" href="#angebot">Probierpaket</a>
+    </nav>
+
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="badge-new">Neu · ab März 2027</span>
+        <h1>Knack den Morgen. <em>Nr. 7</em></h1>
+        <p class="lede">Ofengeröstete Hafer-Cluster mit säuerlicher Kirsche, herben Kakaonibs und Haselnüssen, die wirklich nach Haselnuss schmecken. Süß nur durch Datteln und Frucht.</p>
+        <div class="hero-actions">
+          <a class="btn btn-sun" href="#angebot">15 % Launch-Rabatt sichern</a>
+          <a class="btn btn-ghost" href="#zutaten">Was drin ist</a>
+        </div>
+        <p class="price"><strong>4,99 €</strong>500 g Beutel · 9,98 € / kg</p>
+        <ul class="claims">
+          <li>Ohne Zuckerzusatz</li>
+          <li>10 g Ballaststoffe / 100 g</li>
+          <li>Vegan</li>
+          <li>Hafer aus Brandenburg</li>
+        </ul>
+      </div>
+
+      <div class="pouch-stage" aria-label="Verpackung Haferhain Nr. 7">
+        <span class="crumb" style="width:26px;height:20px;background:var(--oat);left:8%;top:20%;animation-delay:-1s"></span>
+        <span class="crumb" style="width:16px;height:16px;background:var(--cocoa);left:14%;bottom:18%;animation-delay:-3s"></span>
+        <span class="crumb" style="width:22px;height:22px;background:var(--cherry-deep);right:10%;bottom:12%;border-radius:50%;animation-delay:-2s"></span>
+        <span class="crumb" style="width:18px;height:14px;background:var(--hazel);right:22%;top:6%;animation-delay:-4s"></span>
+        <div class="sticker" aria-hidden="true"><div><span>−15%</span>zum Start</div></div>
+        <div class="pouch">
+          <div class="p-brand">Haferhain</div>
+          <div class="p-num">Nr.7</div>
+          <div class="p-name">Sauerkirsche, Kakaonibs &amp; geröstete Haselnuss</div>
+          <div class="p-window" aria-hidden="true"></div>
+          <div class="p-foot"><span>KNUSPERMÜSLI</span><span>500 g ℮</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>Sauerkirsche</span><span>Kakaonibs</span><span>Haselnuss, geröstet</span><span>Dinkel</span><span>Kürbiskerne</span><span>Dattel</span><span>Brandenburger Hafer</span>
+    <span>Sauerkirsche</span><span>Kakaonibs</span><span>Haselnuss, geröstet</span><span>Dinkel</span><span>Kürbiskerne</span><span>Dattel</span><span>Brandenburger Hafer</span>
+  </div>
+</div>
+
+<main>
+  <section id="zutaten">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Die Rezeptur</span>
+        <h2>Sieben Zutaten. Keine davon ist Füllstoff.</h2>
+        <p>Wir haben 23 Mischungen gebacken, bis Säure, Bitterkeit und Röstaroma im Gleichgewicht waren. Nummer 7 hat gewonnen.</p>
+      </div>
+      <div class="mix">
+        <div>
+          <div class="mixbar" id="mixbar" role="img" aria-label="Anteile der Zutaten als Balken"></div>
+          <ul class="mixlist" id="mixlist"></ul>
+        </div>
+        <div class="why">
+          <div class="why-item">
+            <span class="big">160°</span>
+            <div><h3>Langsam im Ofen geröstet</h3><p>Hafer und Dinkel backen 40 Minuten bei 160 °C mit Dattelmus zu groben Clustern. Die bleiben auch in der Milch knusprig.</p></div>
+          </div>
+          <div class="why-item">
+            <span class="big">−40°</span>
+            <div><h3>Gefriergetrocknete Kirschen</h3><p>Sie behalten ihre Farbe und ihre Säure, ganz ohne Zucker oder Öl. Mit Milch werden sie wieder saftig.</p></div>
+          </div>
+          <div class="why-item">
+            <span class="big">0 g</span>
+            <div><h3>Zuckerzusatz</h3><p>Die Süße kommt nur aus Datteln und Frucht. 9,8 g Zucker pro 100 g, alles natürlich enthalten.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="calc-sec" id="portion">
+    <div class="wrap calc">
+      <div class="sec-head" style="margin-bottom:0">
+        <span class="eyebrow">Deine Schüssel</span>
+        <h2>Wie viel steckt in deiner Portion?</h2>
+        <p>Schieb den Regler auf deine Menge und wähl, womit du es isst. Die Werte rechnen sich sofort neu.</p>
+      </div>
+      <div class="calc-panel">
+        <label for="grams">Portion <output id="gramsOut" for="grams">50 g</output></label>
+        <input type="range" id="grams" min="30" max="100" step="5" value="50">
+        <div>
+          <div class="eyebrow" style="margin-bottom:8px">Dazu</div>
+          <div class="milk-toggle" role="group" aria-label="Dazu">
+            <button type="button" data-milk="none" aria-pressed="false">Pur</button>
+            <button type="button" data-milk="milk" aria-pressed="true">150 ml Milch 1,5 %</button>
+            <button type="button" data-milk="oat" aria-pressed="false">150 ml Haferdrink</button>
+            <button type="button" data-milk="yog" aria-pressed="false">150 g Joghurt 3,5 %</button>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="sKcal">0</b><span>kcal</span></div>
+          <div class="stat"><b id="sProt">0</b><span>g Eiweiß</span></div>
+          <div class="stat"><b id="sFib">0</b><span>g Ballaststoffe</span></div>
+          <div class="stat"><b id="sSug">0</b><span>g Zucker</span></div>
+        </div>
+        <p class="calc-note">Richtwerte. Milch, Haferdrink und Joghurt mit üblichen Durchschnittswerten berechnet.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="rituale">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Drei Arten, Nr. 7 zu essen</span>
+        <h2>Vom Bürotisch bis zum Sonntagsfrühstück.</h2>
+      </div>
+      <div class="rituals">
+        <article class="ritual">
+          <div class="bowl bowl-1" aria-hidden="true"></div>
+          <span class="eyebrow">2 Minuten</span>
+          <h3>Klassisch mit kalter Milch</h3>
+          <p>50 g Nr. 7, 150 ml Milch, fertig. Die Kirschen werden in zwei Minuten weich, die Cluster bleiben knackig.</p>
+        </article>
+        <article class="ritual">
+          <div class="bowl bowl-2" aria-hidden="true"></div>
+          <span class="eyebrow">Am Vorabend</span>
+          <h3>Overnight im Glas</h3>
+          <p>40 g Nr. 7 mit 120 g Skyr und einem Schuss Milch schichten. Über Nacht wird daraus ein Kirsch-Schoko-Dessert.</p>
+        </article>
+        <article class="ritual">
+          <div class="bowl bowl-3" aria-hidden="true"></div>
+          <span class="eyebrow">Als Topping</span>
+          <h3>Über Joghurt und Beeren</h3>
+          <p>Eine Handvoll über griechischen Joghurt mit Himbeeren streuen. Kakaonibs und Säure machen es nie langweilig.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="naehrwerte" style="background:#fff;border-block:1px solid var(--line)">
+    <div class="wrap facts">
+      <div class="sec-head" style="margin-bottom:0">
+        <span class="eyebrow">Transparent bis zur letzten Nachkommastelle</span>
+        <h2>Nährwerte</h2>
+        <p>Mehr Ballaststoffe und Eiweiß, weniger Zucker als die meisten Knuspermüslis im Regal.</p>
+        <div class="nutri" aria-label="Nutri-Score A">
+          <span style="background:#038141" class="on">A</span>
+          <span style="background:#85bb2f">B</span>
+          <span style="background:#fecb02">C</span>
+          <span style="background:#ee8100">D</span>
+          <span style="background:#e63e11">E</span>
+        </div>
+        <div class="badges">
+          <span>Vegan</span><span>Ohne Palmöl</span><span>Papierbeutel, recycelbar</span><span>Kann Spuren von Erdnüssen enthalten</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption>Durchschnittliche Nährwerte</caption>
+          <thead><tr><th scope="col">Nährwert</th><th scope="col">pro 100 g</th><th scope="col">pro 50 g</th></tr></thead>
+          <tbody>
+            <tr><td>Energie</td><td>1674 kJ / 400 kcal</td><td>837 kJ / 200 kcal</td></tr>
+            <tr><td>Fett</td><td>13 g</td><td>6,5 g</td></tr>
+            <tr class="sub"><td>davon gesättigte Fettsäuren</td><td>2,4 g</td><td>1,2 g</td></tr>
+            <tr><td>Kohlenhydrate</td><td>54 g</td><td>27 g</td></tr>
+            <tr class="sub"><td>davon Zucker</td><td>9,8 g</td><td>4,9 g</td></tr>
+            <tr><td>Ballaststoffe</td><td>10 g</td><td>5 g</td></tr>
+            <tr><td>Eiweiß</td><td>12 g</td><td>6 g</td></tr>
+            <tr><td>Salz</td><td>0,02 g</td><td>0,01 g</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="offer" id="angebot">
+    <div class="wrap offer-grid">
+      <div>
+        <span class="eyebrow" style="color:var(--oat)">Launch-Angebot</span>
+        <h2>Sei unter den Ersten am Frühstückstisch.</h2>
+        <p>Trag dich ein und bekomm 15 % auf dein erstes Probierpaket mit drei Beuteln Nr. 7. Das Angebot gilt nur bis zum Verkaufsstart.</p>
+        <div class="countdown" id="countdown" aria-label="Zeit bis zum Verkaufsstart">
+          <div><b id="cdD">00</b><span>Tage</span></div>
+          <div><b id="cdH">00</b><span>Std</span></div>
+          <div><b id="cdM">00</b><span>Min</span></div>
+          <div><b id="cdS">00</b><span>Sek</span></div>
+        </div>
+      </div>
+
+      <form class="signup" id="signup" novalidate>
+        <div id="formFields" style="display:flex;flex-direction:column;gap:14px">
+          <h3>15 % sichern</h3>
+          <label for="email">Deine E-Mail-Adresse</label>
+          <input type="email" id="email" name="email" placeholder="name@beispiel.de" autocomplete="email" required>
+          <div class="row">
+            <input type="checkbox" id="consent" required>
+            <label for="consent" style="font-weight:400">Ich möchte den Haferhain-Newsletter erhalten. Abmeldung jederzeit möglich.</label>
+          </div>
+          <p class="err" id="err" hidden></p>
+          <button class="btn btn-cocoa" type="submit">Rabattcode holen</button>
+        </div>
+        <div id="formDone" hidden style="display:flex;flex-direction:column;gap:14px">
+          <h3>Du bist dabei.</h3>
+          <p>Dein Code für den Verkaufsstart:</p>
+          <div class="code-box"><span class="code" id="code">NR7-START15</span><button type="button" class="copy" id="copyBtn">Kopieren</button></div>
+          <p style="font-size:14px">Löse ihn ab dem 1. März 2027 im Shop ein.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="faq">
+      <div class="sec-head">
+        <span class="eyebrow">Fragen</span>
+        <h2>Gut zu wissen</h2>
+      </div>
+      <details open><summary>Ist Nr. 7 sehr süß?</summary><p>Nein. Es ist kein Zucker zugesetzt, die Süße kommt aus Datteln. Die Sauerkirschen und Kakaonibs sorgen für einen eher herben, fruchtigen Geschmack.</p></details>
+      <details><summary>Ist das Müsli glutenfrei?</summary><p>Nein. Nr. 7 enthält Hafer und Dinkel. Für eine glutenfreie Variante arbeiten wir an einer eigenen Sorte.</p></details>
+      <details><summary>Wo kann ich es kaufen?</summary><p>Ab dem 1. März 2027 im Haferhain-Onlineshop und danach Schritt für Schritt im Bio- und Lebensmittelhandel.</p></details>
+      <details><summary>Wie lange bleibt der Beutel frisch?</summary><p>Ungeöffnet 12 Monate. Nach dem Öffnen den Zip-Verschluss schließen und innerhalb von 6 Wochen genießen.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div class="logo">Haferhain</div>
+      <small>Haferhain Nr. 7 · Knuspermüsli mit Sauerkirsche, Kakaonibs und gerösteter Haselnuss · 500 g</small>
+    </div>
+    <small>Zutaten: Haferflocken* 52 %, Dinkelflocken* 14 %, Haselnüsse* 10 %, Sauerkirschen gefriergetrocknet* 9 %, Kakaonibs* 6 %, Kürbiskerne* 5 %, Dattelstücke* 4 %. *aus kontrolliert biologischem Anbau.</small>
+  </div>
+</footer>
+
+<div class="buybar" id="buybar">
+  <div class="t"><b>−15 % zum Start</b>Probierpaket Nr. 7</div>
+  <a class="btn btn-sun" href="#angebot">Code holen</a>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  // Ingredient bar and list
+  const mix = [
+    { n: 'Haferflocken', d: 'Vollkorn, aus Brandenburg', p: 52, c: '#e8c88a' },
+    { n: 'Dinkelflocken', d: 'Für mehr Biss', p: 14, c: '#d9ad62' },
+    { n: 'Haselnüsse', d: 'Ganz geröstet, dann gebrochen', p: 10, c: '#a8672f' },
+    { n: 'Sauerkirschen', d: 'Gefriergetrocknet, ungesüßt', p: 9, c: '#c2123f' },
+    { n: 'Kakaonibs', d: 'Herb, knackig, ohne Zucker', p: 6, c: '#2a1610' },
+    { n: 'Kürbiskerne', d: 'Leicht gesalzen geröstet', p: 5, c: '#5f7a3a' },
+    { n: 'Dattelstücke', d: 'Die einzige Süße', p: 4, c: '#7a3b1e' }
+  ];
+  const bar = $('mixbar'), list = $('mixlist');
+  mix.forEach(m => {
+    const seg = document.createElement('div');
+    seg.style.width = m.p + '%'; seg.style.background = m.c; seg.title = `${m.n} ${m.p} %`;
+    bar.appendChild(seg);
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="sw" style="background:${m.c}"></span><span><strong>${m.n}</strong><small>${m.d}</small></span><span class="pct">${m.p} %</span>`;
+    list.appendChild(li);
+  });
+
+  // Portion calculator (per 100 g of muesli; additions per serving)
+  const per100 = { kcal: 400, prot: 12, fib: 10, sug: 9.8 };
+  const adds = {
+    none: { kcal: 0, prot: 0, fib: 0, sug: 0 },
+    milk: { kcal: 70, prot: 5.1, fib: 0, sug: 7.2 },
+    oat: { kcal: 68, prot: 1.5, fib: 1.2, sug: 6 },
+    yog: { kcal: 99, prot: 5.7, fib: 0, sug: 6 }
+  };
+  let milk = 'milk';
+  const fmt = v => v >= 100 ? Math.round(v).toString() : v.toFixed(1).replace('.', ',');
+  function calc() {
+    const g = +$('grams').value, a = adds[milk], f = g / 100;
+    $('gramsOut').textContent = g + ' g';
+    $('sKcal').textContent = Math.round(per100.kcal * f + a.kcal);
+    $('sProt').textContent = fmt(per100.prot * f + a.prot);
+    $('sFib').textContent = fmt(per100.fib * f + a.fib);
+    $('sSug').textContent = fmt(per100.sug * f + a.sug);
+  }
+  $('grams').addEventListener('input', calc);
+  document.querySelectorAll('[data-milk]').forEach(b => b.addEventListener('click', () => {
+    milk = b.dataset.milk;
+    document.querySelectorAll('[data-milk]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    calc();
+  }));
+  calc();
+
+  // Countdown to launch
+  const launch = new Date('2027-03-01T08:00:00+01:00').getTime();
+  const pad = n => String(n).padStart(2, '0');
+  function tick() {
+    let s = Math.max(0, Math.floor((launch - Date.now()) / 1000));
+    const d = Math.floor(s / 86400); s %= 86400;
+    $('cdD').textContent = pad(d); $('cdH').textContent = pad(Math.floor(s / 3600));
+    $('cdM').textContent = pad(Math.floor(s % 3600 / 60)); $('cdS').textContent = pad(s % 60);
+  }
+  tick(); setInterval(tick, 1000);
+
+  // Signup form (demo only, nothing is sent)
+  $('signup').addEventListener('submit', e => {
+    e.preventDefault();
+    const email = $('email').value.trim(), err = $('err');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Bitte gib eine gültige E-Mail-Adresse ein, zum Beispiel name@beispiel.de.'; err.hidden = false; $('email').focus(); return; }
+    if (!$('consent').checked) { err.textContent = 'Bitte bestätige den Newsletter, damit wir dir den Code schicken dürfen.'; err.hidden = false; return; }
+    err.hidden = true; $('formFields').hidden = true; $('formDone').hidden = false;
+  });
+  $('copyBtn').addEventListener('click', () => {
+    const btn = $('copyBtn'), text = $('code').textContent;
+    const done = () => { btn.textContent = 'Kopiert'; setTimeout(() => btn.textContent = 'Kopieren', 1800); };
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents($('code')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Markiert'; };
+    try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+  });
+
+  // Mobile buy bar: show after the hero, hide near the offer
+  const buybar = $('buybar'), hero = document.querySelector('.hero'), offer = $('angebot');
+  let heroVisible = true, offerVisible = false;
+  const upd = () => buybar.classList.toggle('show', !heroVisible && !offerVisible);
+  new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; upd(); }).observe(hero);
+  new IntersectionObserver(([e]) => { offerVisible = e.isIntersecting; upd(); }).observe(offer);
+})();
+</script>
