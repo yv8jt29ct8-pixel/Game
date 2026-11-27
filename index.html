@@ -1,0 +1,488 @@
+<title>Funkenjäger</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: one full-screen canvas; HUD pinned to top, menus as centered overlays. Single dark look by choice. */
+:root {
+  --night: #070b1a;
+  --panel: rgba(12, 18, 40, 0.86);
+  --ink: #e8ecff;
+  --muted: #8d97c4;
+  --player: #45f0d0;
+  --spark: #ffc23d;
+  --mine: #ff3d7f;
+  --shield: #6aa8ff;
+  --display: "Chakra Petch", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--night); color: var(--ink); font-family: var(--body);
+  overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.hud {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 2; pointer-events: none;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  font-family: var(--display); font-variant-numeric: tabular-nums;
+}
+.hud .group { display: flex; flex-direction: column; gap: 2px; }
+.hud .label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.hud .value { font-size: 26px; font-weight: 700; line-height: 1; }
+.hud .right { align-items: flex-end; }
+#lives { color: var(--mine); letter-spacing: 0.1em; }
+#combo { color: var(--spark); }
+#pauseBtn {
+  pointer-events: auto; background: transparent; border: 1px solid rgba(141,151,196,.4); color: var(--ink);
+  font: 700 14px var(--display); border-radius: 8px; padding: 6px 10px; margin-top: 6px; cursor: pointer;
+}
+.overlay {
+  position: fixed; inset: 0; z-index: 3; display: grid; place-items: center;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px;
+  background: radial-gradient(ellipse at center, rgba(7,11,26,.55), rgba(7,11,26,.92));
+}
+.card {
+  width: 100%; max-width: 420px; background: var(--panel); border: 1px solid rgba(69,240,208,.25);
+  border-radius: 16px; padding: 28px 24px; display: flex; flex-direction: column; gap: 16px; text-align: center;
+  backdrop-filter: blur(6px);
+}
+h1 {
+  font-family: var(--display); font-weight: 700; font-size: clamp(38px, 11vw, 56px); line-height: 1; margin: 0;
+  letter-spacing: 0.02em; text-wrap: balance;
+  background: linear-gradient(90deg, var(--player), var(--spark)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+h2 { font-family: var(--display); font-size: 30px; margin: 0; }
+p { margin: 0; color: var(--muted); line-height: 1.5; font-size: 15px; }
+.legend { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; text-align: left; font-size: 14px; align-items: center; }
+.dot { width: 14px; height: 14px; border-radius: 50%; justify-self: center; }
+.big { font-family: var(--display); font-size: 48px; font-weight: 700; color: var(--spark); font-variant-numeric: tabular-nums; line-height: 1; }
+button.play {
+  font: 700 20px var(--display); letter-spacing: 0.08em; text-transform: uppercase;
+  background: var(--player); color: var(--night); border: 0; border-radius: 12px; padding: 14px 20px; cursor: pointer;
+  box-shadow: 0 0 24px rgba(69,240,208,.45);
+}
+button.play:hover { filter: brightness(1.1); }
+button:focus-visible { outline: 3px solid var(--spark); outline-offset: 3px; }
+.hint { font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+.levelBanner {
+  position: fixed; left: 0; right: 0; top: 38%; z-index: 2; text-align: center; pointer-events: none;
+  font: 700 36px var(--display); color: var(--ink); letter-spacing: 0.1em; text-shadow: 0 0 18px var(--player);
+  opacity: 0; transition: opacity .4s;
+}
+.levelBanner.show { opacity: 1; }
+</style>
+
+<canvas id="game"></canvas>
+
+<div class="hud" id="hud" hidden>
+  <div class="group">
+    <span class="label">Punkte</span>
+    <span class="value" id="score">0</span>
+    <span class="label" style="margin-top:6px">Combo</span>
+    <span class="value" id="combo" style="font-size:18px">x1</span>
+  </div>
+  <div class="group right">
+    <span class="label">Leben</span>
+    <span class="value" id="lives">●●●</span>
+    <span class="label" style="margin-top:6px">Level <span id="level">1</span></span>
+    <button id="pauseBtn" type="button" aria-label="Pause">II</button>
+  </div>
+</div>
+
+<div class="levelBanner" id="banner">LEVEL 2</div>
+
+<div class="overlay" id="startScreen">
+  <div class="card">
+    <h1>Funkenjäger</h1>
+    <p>Steuere deinen Lichtkern durch die Nacht. Sammle Funken, baue Combos auf und weiche den Minen aus.</p>
+    <div class="legend">
+      <span class="dot" style="background:var(--player);box-shadow:0 0 10px var(--player)"></span><span>Du – folgt Finger oder Maus (oder WASD / Pfeiltasten)</span>
+      <span class="dot" style="background:var(--spark);box-shadow:0 0 10px var(--spark)"></span><span>Funke – Punkte, schnell hintereinander = Combo</span>
+      <span class="dot" style="background:var(--mine);box-shadow:0 0 10px var(--mine)"></span><span>Mine – kostet ein Leben</span>
+      <span class="dot" style="background:var(--shield);box-shadow:0 0 10px var(--shield)"></span><span>Extras – Schild, Magnet, Zeitlupe</span>
+    </div>
+    <button class="play" id="startBtn" type="button">Spielen</button>
+    <span class="hint">Rekord: <strong id="bestStart">0</strong> · P oder Leertaste = Pause</span>
+  </div>
+</div>
+
+<div class="overlay" id="pauseScreen" hidden>
+  <div class="card">
+    <h2>Pause</h2>
+    <button class="play" id="resumeBtn" type="button">Weiter</button>
+  </div>
+</div>
+
+<div class="overlay" id="overScreen" hidden>
+  <div class="card">
+    <h2>Erloschen</h2>
+    <div class="big" id="finalScore">0</div>
+    <p id="overText">Level 1 · beste Combo x1</p>
+    <p id="recordText"></p>
+    <button class="play" id="againBtn" type="button">Nochmal</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const cv = document.getElementById('game');
+  const ctx = cv.getContext('2d');
+  const $ = id => document.getElementById(id);
+  const ui = {
+    hud: $('hud'), score: $('score'), combo: $('combo'), lives: $('lives'), level: $('level'),
+    start: $('startScreen'), pause: $('pauseScreen'), over: $('overScreen'), banner: $('banner'),
+    final: $('finalScore'), overText: $('overText'), record: $('recordText'), bestStart: $('bestStart')
+  };
+  const C = { player: '#45f0d0', spark: '#ffc23d', mine: '#ff3d7f', shield: '#6aa8ff', magnet: '#c77dff', slow: '#9dffb0' };
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let W = 0, H = 0, DPR = 1;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * DPR; cv.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  addEventListener('resize', resize); resize();
+
+  let best = 0;
+  try { best = +localStorage.getItem('funkenjaeger-best') || 0; } catch (e) {}
+  ui.bestStart.textContent = best;
+
+  // Background stars
+  const stars = Array.from({ length: 120 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random() * 0.8 + 0.2 }));
+
+  // Audio (started from button press)
+  let actx = null;
+  function beep(freq, dur = 0.08, type = 'sine', vol = 0.06) {
+    if (!actx) return;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+    o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
+  }
+
+  // Input
+  const keys = {};
+  const pointer = { x: 0, y: 0, active: false };
+  addEventListener('keydown', e => {
+    keys[e.key.toLowerCase()] = true;
+    if ((e.key === 'p' || e.key === ' ' || e.key === 'Escape') && state === 'play') { e.preventDefault(); setPaused(true); }
+    else if ((e.key === 'p' || e.key === ' ') && state === 'paused') { e.preventDefault(); setPaused(false); }
+    if (['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(e.key.toLowerCase())) pointer.active = false;
+  });
+  addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+  cv.addEventListener('pointerdown', e => { pointer.active = true; pointer.x = e.clientX; pointer.y = e.clientY; });
+  cv.addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse' || e.buttons || e.pointerType === 'touch') { pointer.active = true; pointer.x = e.clientX; pointer.y = e.clientY; }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') setPaused(true); });
+
+  // Game state
+  let state = 'menu';
+  let P, sparks, mines, items, particles, floaters;
+  let score, lives, combo, comboTimer, bestCombo, level, levelTimer, spawnMine, spawnSpark, spawnItem, shake, slowT, magnetT, time;
+
+  function reset() {
+    P = { x: W / 2, y: H / 2, vx: 0, vy: 0, r: 12, inv: 0, shield: false, trail: [] };
+    sparks = []; mines = []; items = []; particles = []; floaters = [];
+    score = 0; lives = 3; combo = 1; comboTimer = 0; bestCombo = 1; level = 1; levelTimer = 0;
+    spawnMine = 1.2; spawnSpark = 0; spawnItem = 9; shake = 0; slowT = 0; magnetT = 0; time = 0;
+    pointer.x = W / 2; pointer.y = H / 2; pointer.active = false;
+    for (let i = 0; i < 5; i++) addSpark();
+    updateHud();
+  }
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  function addSpark() {
+    const m = 50;
+    sparks.push({ x: rand(m, W - m), y: rand(m + 60, H - m), r: 7, t: Math.random() * 6, life: rand(7, 11) });
+  }
+  function addMine() {
+    const side = Math.floor(Math.random() * 4), m = 30;
+    let x, y;
+    if (side === 0) { x = rand(0, W); y = -m; } else if (side === 1) { x = W + m; y = rand(0, H); }
+    else if (side === 2) { x = rand(0, W); y = H + m; } else { x = -m; y = rand(0, H); }
+    const a = Math.atan2(P.y - y, P.x - x) + rand(-0.5, 0.5);
+    const sp = rand(60, 100) + level * 14;
+    const homing = level >= 3 && Math.random() < Math.min(0.15 + level * 0.04, 0.45);
+    mines.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: homing ? 13 : rand(10, 16), rot: 0, homing, sp, age: 0 });
+  }
+  function addItem() {
+    const kinds = ['shield', 'magnet', 'slow'];
+    const kind = kinds[Math.floor(Math.random() * kinds.length)];
+    items.push({ x: rand(60, W - 60), y: rand(110, H - 60), r: 13, kind, life: 8, t: 0 });
+  }
+  function burst(x, y, color, n = 14, speed = 160) {
+    if (reduceMotion) n = Math.ceil(n / 3);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, s = rand(speed * 0.3, speed);
+      particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(0.4, 0.8), max: 0.8, color, size: rand(1.5, 3.5) });
+    }
+  }
+  function floatText(x, y, text, color) { floaters.push({ x, y, text, color, life: 0.9 }); }
+
+  function updateHud() {
+    ui.score.textContent = score;
+    ui.combo.textContent = 'x' + combo;
+    ui.lives.textContent = '●'.repeat(Math.max(lives, 0)) + '○'.repeat(Math.max(3 - lives, 0));
+    ui.level.textContent = level;
+  }
+
+  function showBanner(text) {
+    ui.banner.textContent = text; ui.banner.classList.add('show');
+    clearTimeout(showBanner.t); showBanner.t = setTimeout(() => ui.banner.classList.remove('show'), 1300);
+  }
+
+  function hit() {
+    if (P.inv > 0) return;
+    if (P.shield) {
+      P.shield = false; P.inv = 0.8; burst(P.x, P.y, C.shield, 22, 220); beep(300, 0.15, 'triangle');
+      floatText(P.x, P.y - 20, 'Schild!', C.shield); return;
+    }
+    lives--; combo = 1; P.inv = 1.6; shake = reduceMotion ? 0 : 14;
+    burst(P.x, P.y, C.mine, 30, 260); beep(110, 0.3, 'sawtooth', 0.08);
+    if (navigator.vibrate) try { navigator.vibrate(120); } catch (e) {}
+    updateHud();
+    if (lives <= 0) gameOver();
+  }
+
+  function update(dt) {
+    time += dt;
+    const world = slowT > 0 ? 0.45 : 1; // mines move slower during slow-motion
+    slowT = Math.max(0, slowT - dt); magnetT = Math.max(0, magnetT - dt);
+
+    // Level progression
+    levelTimer += dt;
+    if (levelTimer > 18) { levelTimer = 0; level++; updateHud(); showBanner('LEVEL ' + level); beep(660, 0.12); setTimeout(() => beep(880, 0.15), 120); }
+
+    // Player movement
+    let ax = 0, ay = 0;
+    if (keys['arrowleft'] || keys['a']) ax -= 1;
+    if (keys['arrowright'] || keys['d']) ax += 1;
+    if (keys['arrowup'] || keys['w']) ay -= 1;
+    if (keys['arrowdown'] || keys['s']) ay += 1;
+    if (ax || ay) {
+      const l = Math.hypot(ax, ay); const sp = 360;
+      P.vx += (ax / l * sp - P.vx) * Math.min(1, dt * 10);
+      P.vy += (ay / l * sp - P.vy) * Math.min(1, dt * 10);
+    } else if (pointer.active) {
+      const dx = pointer.x - P.x, dy = pointer.y - P.y;
+      P.vx = dx * 9; P.vy = dy * 9;
+      const sp = Math.hypot(P.vx, P.vy), max = 620;
+      if (sp > max) { P.vx *= max / sp; P.vy *= max / sp; }
+    } else { P.vx *= 0.9; P.vy *= 0.9; }
+    P.x = Math.max(P.r, Math.min(W - P.r, P.x + P.vx * dt));
+    P.y = Math.max(P.r, Math.min(H - P.r, P.y + P.vy * dt));
+    P.inv = Math.max(0, P.inv - dt);
+    P.trail.push({ x: P.x, y: P.y }); if (P.trail.length > 14) P.trail.shift();
+
+    // Combo decay
+    if (combo > 1) { comboTimer -= dt; if (comboTimer <= 0) { combo = 1; updateHud(); } }
+
+    // Spawning
+    spawnSpark -= dt;
+    if (spawnSpark <= 0 && sparks.length < 7) { addSpark(); spawnSpark = rand(0.5, 1.1); }
+    spawnMine -= dt * world;
+    if (spawnMine <= 0) { addMine(); spawnMine = Math.max(0.28, 1.5 - level * 0.12) * rand(0.7, 1.3); }
+    spawnItem -= dt;
+    if (spawnItem <= 0) { addItem(); spawnItem = rand(10, 16); }
+
+    // Sparks
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i]; s.t += dt; s.life -= dt;
+      if (magnetT > 0) {
+        const dx = P.x - s.x, dy = P.y - s.y, d = Math.hypot(dx, dy);
+        if (d < 260) { s.x += dx / d * 340 * dt; s.y += dy / d * 340 * dt; }
+      }
+      if (Math.hypot(P.x - s.x, P.y - s.y) < P.r + s.r + 4) {
+        const pts = 10 * combo; score += pts;
+        floatText(s.x, s.y, '+' + pts, C.spark);
+        combo = Math.min(combo + 1, 20); bestCombo = Math.max(bestCombo, combo); comboTimer = 1.8;
+        burst(s.x, s.y, C.spark, 12, 140); beep(520 + combo * 40, 0.07, 'triangle');
+        sparks.splice(i, 1); updateHud(); continue;
+      }
+      if (s.life <= 0) { burst(s.x, s.y, 'rgba(255,194,61,.5)', 5, 60); sparks.splice(i, 1); }
+    }
+
+    // Items
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i]; it.t += dt; it.life -= dt;
+      if (Math.hypot(P.x - it.x, P.y - it.y) < P.r + it.r + 4) {
+        if (it.kind === 'shield') { P.shield = true; floatText(it.x, it.y, 'Schild', C.shield); }
+        if (it.kind === 'magnet') { magnetT = 7; floatText(it.x, it.y, 'Magnet', C.magnet); }
+        if (it.kind === 'slow') { slowT = 5; floatText(it.x, it.y, 'Zeitlupe', C.slow); }
+        burst(it.x, it.y, C[it.kind], 18, 180); beep(740, 0.1); setTimeout(() => beep(990, 0.12), 90);
+        items.splice(i, 1); continue;
+      }
+      if (it.life <= 0) items.splice(i, 1);
+    }
+
+    // Mines
+    for (let i = mines.length - 1; i >= 0; i--) {
+      const m = mines[i]; m.age += dt; m.rot += dt * 2 * world;
+      if (m.homing && m.age < 6) {
+        const a = Math.atan2(P.y - m.y, P.x - m.x), cur = Math.atan2(m.vy, m.vx);
+        let d = a - cur; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2;
+        const na = cur + Math.max(-1.2 * dt, Math.min(1.2 * dt, d));
+        m.vx = Math.cos(na) * m.sp; m.vy = Math.sin(na) * m.sp;
+      }
+      m.x += m.vx * dt * world; m.y += m.vy * dt * world;
+      if (Math.hypot(P.x - m.x, P.y - m.y) < P.r + m.r - 3) {
+        hit(); burst(m.x, m.y, C.mine, 12, 150); mines.splice(i, 1);
+        if (state !== 'play') return; continue;
+      }
+      if (m.x < -80 || m.x > W + 80 || m.y < -80 || m.y > H + 80) { mines.splice(i, 1); score += 1; }
+    }
+
+    // Particles & floaters
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96; p.vy *= 0.96;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+    for (let i = floaters.length - 1; i >= 0; i--) { const f = floaters[i]; f.life -= dt; f.y -= 40 * dt; if (f.life <= 0) floaters.splice(i, 1); }
+    shake = Math.max(0, shake - dt * 40);
+  }
+
+  function glow(color, blur) { ctx.shadowColor = color; ctx.shadowBlur = blur; }
+
+  function draw() {
+    ctx.save();
+    ctx.fillStyle = '#070b1a'; ctx.fillRect(0, 0, W, H);
+    if (slowT > 0) { ctx.fillStyle = 'rgba(157,255,176,0.05)'; ctx.fillRect(0, 0, W, H); }
+    if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
+
+    // Stars with parallax drift
+    for (const s of stars) {
+      const x = ((s.x * W - (time * 12 * s.z)) % W + W) % W, y = s.y * H;
+      ctx.fillStyle = `rgba(200,210,255,${0.25 + s.z * 0.5})`;
+      ctx.fillRect(x, y, s.z * 2, s.z * 2);
+    }
+
+    // Sparks
+    for (const s of sparks) {
+      const pulse = 1 + Math.sin(s.t * 6) * 0.18, fade = s.life < 2 ? (Math.sin(s.life * 20) > 0 ? 1 : 0.35) : 1;
+      ctx.globalAlpha = fade; glow(C.spark, 18); ctx.fillStyle = C.spark;
+      ctx.beginPath();
+      for (let k = 0; k < 8; k++) {
+        const a = k * Math.PI / 4 + s.t, rr = k % 2 ? s.r * 0.45 : s.r * pulse * 1.2;
+        ctx.lineTo(s.x + Math.cos(a) * rr, s.y + Math.sin(a) * rr);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Items
+    for (const it of items) {
+      const col = C[it.kind], bob = Math.sin(it.t * 4) * 3;
+      ctx.globalAlpha = it.life < 2 ? (Math.sin(it.life * 18) > 0 ? 1 : 0.3) : 1;
+      glow(col, 20); ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(it.x, it.y + bob, it.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = col; ctx.font = '700 13px "Chakra Petch", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(it.kind === 'shield' ? 'S' : it.kind === 'magnet' ? 'M' : 'Z', it.x, it.y + bob + 1);
+    }
+    ctx.globalAlpha = 1;
+
+    // Mines
+    for (const m of mines) {
+      glow(C.mine, 16); ctx.fillStyle = m.homing ? '#ff7a3d' : C.mine;
+      ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.rot);
+      ctx.beginPath();
+      const spikes = m.homing ? 5 : 7;
+      for (let k = 0; k < spikes * 2; k++) {
+        const a = k * Math.PI / spikes, rr = k % 2 ? m.r * 0.6 : m.r * 1.15;
+        ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#070b1a'; ctx.beginPath(); ctx.arc(0, 0, m.r * 0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // Player trail and body
+    if (state === 'play' || state === 'paused') {
+      ctx.shadowBlur = 0;
+      P.trail.forEach((t, i) => {
+        ctx.globalAlpha = (i / P.trail.length) * 0.35; ctx.fillStyle = C.player;
+        ctx.beginPath(); ctx.arc(t.x, t.y, P.r * (i / P.trail.length), 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = P.inv > 0 && Math.sin(time * 40) > 0 ? 0.35 : 1;
+      glow(C.player, 26); ctx.fillStyle = C.player;
+      ctx.beginPath(); ctx.arc(P.x, P.y, P.r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(P.x - 3, P.y - 3, P.r * 0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      if (P.shield) { glow(C.shield, 16); ctx.strokeStyle = C.shield; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(P.x, P.y, P.r + 8 + Math.sin(time * 6) * 1.5, 0, Math.PI * 2); ctx.stroke(); }
+      if (magnetT > 0) { ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(199,125,255,0.25)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 8]); ctx.beginPath(); ctx.arc(P.x, P.y, 60 + (time * 60) % 200, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+    }
+
+    // Particles
+    ctx.shadowBlur = 0;
+    for (const p of particles) { ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.size, p.size); }
+    ctx.globalAlpha = 1;
+
+    // Floating text
+    ctx.font = '700 16px "Chakra Petch", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const f of floaters) { ctx.globalAlpha = Math.min(1, f.life * 1.5); ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); }
+    ctx.globalAlpha = 1;
+
+    // Power-up timers bottom
+    const bars = [];
+    if (magnetT > 0) bars.push([C.magnet, magnetT / 7, 'Magnet']);
+    if (slowT > 0) bars.push([C.slow, slowT / 5, 'Zeitlupe']);
+    bars.forEach(([col, f, name], i) => {
+      const y = H - 28 - i * 22, w = Math.min(220, W - 40), x = (W - w) / 2;
+      ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(x, y, w, 6);
+      ctx.fillStyle = col; ctx.fillRect(x, y, w * f, 6);
+      ctx.font = '500 11px "Chakra Petch", sans-serif'; ctx.fillText(name.toUpperCase(), W / 2, y - 8);
+    });
+    ctx.restore();
+  }
+
+  let last = 0;
+  function loop(ts) {
+    const dt = Math.min(0.033, (ts - last) / 1000 || 0); last = ts;
+    if (state === 'play') update(dt);
+    else time += dt * 0.3;
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function startGame() {
+    try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {}
+    reset(); state = 'play';
+    ui.start.hidden = true; ui.over.hidden = true; ui.pause.hidden = true; ui.hud.hidden = false;
+    showBanner('LOS!');
+  }
+  function setPaused(p) {
+    if (p && state === 'play') { state = 'paused'; ui.pause.hidden = false; $('resumeBtn').focus(); }
+    else if (!p && state === 'paused') { state = 'play'; ui.pause.hidden = true; last = performance.now(); }
+  }
+  function gameOver() {
+    state = 'over';
+    const record = score > best;
+    if (record) { best = score; try { localStorage.setItem('funkenjaeger-best', best); } catch (e) {} }
+    ui.final.textContent = score;
+    ui.overText.textContent = `Level ${level} · beste Combo x${bestCombo}`;
+    ui.record.textContent = record ? 'Neuer Rekord!' : `Rekord: ${best}`;
+    ui.record.style.color = record ? C.spark : '';
+    ui.bestStart.textContent = best;
+    setTimeout(() => { ui.over.hidden = false; $('againBtn').focus(); }, 700);
+  }
+
+  $('startBtn').addEventListener('click', startGame);
+  $('againBtn').addEventListener('click', startGame);
+  $('resumeBtn').addEventListener('click', () => setPaused(false));
+  $('pauseBtn').addEventListener('click', () => setPaused(true));
+
+  reset();
+  requestAnimationFrame(loop);
+})();
+</script>
