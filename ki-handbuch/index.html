@@ -1,0 +1,703 @@
+<title>KI von Grund auf</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: long-form handbook. Live neural-net hero, then a sticky chapter index beside a ~68ch reading column; interactive labs sit in full-width panels inside the chapters. */
+:root {
+  --bg: #f4f6f9;
+  --paper: #ffffff;
+  --ink: #12151b;
+  --soft: #4b5563;
+  --line: #dbe1ea;
+  --accent: #2f55e6;
+  --accent-soft: rgba(47, 85, 230, .1);
+  --signal: #d97a06;
+  --good: #11865a;
+  --bad: #c43d4b;
+  --code-bg: #eef1f6;
+  --display: "Sora", system-ui, sans-serif;
+  --body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0d1016; --paper: #151a22; --ink: #e8ecf2; --soft: #a3adbd; --line: #263040; --accent: #7e9bff; --accent-soft: rgba(126, 155, 255, .13); --signal: #f0a640; --good: #3ccf91; --bad: #f07c88; --code-bg: #1b222d; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #0d1016; --paper: #151a22; --ink: #e8ecf2; --soft: #a3adbd; --line: #263040; --accent: #7e9bff; --accent-soft: rgba(126, 155, 255, .13); --signal: #f0a640; --good: #3ccf91; --bad: #f07c88; --code-bg: #1b222d; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 18px; line-height: 1.68; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.015em; }
+a { color: var(--accent); }
+button, input, select { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mono { font-family: var(--mono); }
+.label { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.progress { position: fixed; left: 0; top: 0; height: 3px; width: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); z-index: 20; }
+.gut { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* hero */
+.hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--paper); }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-inner { position: relative; max-width: 1180px; margin: 0 auto; padding-block: 72px 64px; }
+.hero h1 { font-size: clamp(40px, 6.4vw, 78px); font-weight: 700; max-width: 12ch; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero p { font-size: 20px; color: var(--soft); max-width: 38em; margin: 22px 0 0; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 28px; font-family: var(--mono); font-size: 13px; color: var(--soft); }
+.hero-meta b { color: var(--ink); font-weight: 500; }
+
+/* layout */
+.layout { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 56px; padding-block: 48px 80px; }
+.toc { position: sticky; top: 20px; align-self: start; font-family: var(--display); font-size: 14px; }
+.toc ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 2px; counter-reset: c; }
+.toc li { counter-increment: c; }
+.toc a { display: grid; grid-template-columns: 28px 1fr; padding: 6px 8px; border-radius: 6px; color: var(--soft); text-decoration: none; line-height: 1.35; }
+.toc a::before { content: counter(c, decimal-leading-zero); font-family: var(--mono); font-size: 12px; color: var(--soft); padding-top: 1px; }
+.toc a:hover { background: var(--accent-soft); color: var(--ink); }
+.toc a.on { background: var(--accent-soft); color: var(--accent); }
+.toc a.on::before { color: var(--accent); }
+main { min-width: 0; }
+.chapter { padding-bottom: 56px; margin-bottom: 56px; border-bottom: 1px solid var(--line); }
+.chapter > * { max-width: 68ch; }
+.chapter > .wide { max-width: none; }
+.chapter header { margin-bottom: 18px; }
+.chapter h2 { font-size: clamp(28px, 3.6vw, 40px); margin-top: 6px; }
+.chapter h3 { font-size: 21px; margin: 34px 0 8px; }
+.chapter p { margin: 0 0 16px; }
+.chapter ul, .chapter ol { padding-left: 22px; margin: 0 0 16px; }
+.chapter li { margin-bottom: 6px; }
+.lead { font-size: 20px; color: var(--soft); }
+.key { background: var(--accent-soft); border-radius: 10px; padding: 16px 20px; margin: 22px 0; font-size: 17px; }
+.key b.t { display: block; font-family: var(--display); font-size: 14px; color: var(--accent); margin-bottom: 4px; }
+.analogy { border: 1px dashed var(--line); border-radius: 10px; padding: 14px 18px; margin: 22px 0; font-size: 17px; }
+.analogy b.t { font-family: var(--display); font-size: 14px; color: var(--signal); display: block; margin-bottom: 4px; }
+code { font-family: var(--mono); font-size: .85em; background: var(--code-bg); padding: 1px 6px; border-radius: 4px; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; font-size: 16px; min-width: 0; }
+.card h4 { font-family: var(--display); font-size: 16px; margin: 0 0 6px; }
+.card p { margin: 0; color: var(--soft); }
+.card .ex { margin-top: 8px; font-family: var(--mono); font-size: 12.5px; color: var(--ink); }
+
+/* labs */
+.lab { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin: 28px 0; font-size: 16px; }
+.lab-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: baseline; margin-bottom: 12px; }
+.lab-head h4 { font-family: var(--display); font-size: 17px; margin: 0; }
+.lab-head span { font-family: var(--mono); font-size: 12px; color: var(--signal); }
+.lab-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: center; }
+.ctrl { display: grid; gap: 4px; margin-bottom: 10px; font-family: var(--display); font-size: 13px; }
+.ctrl label { display: flex; justify-content: space-between; color: var(--soft); }
+.ctrl output { font-family: var(--mono); color: var(--ink); }
+.ctrl input[type="range"] { width: 100%; accent-color: var(--accent); }
+.lab canvas { width: 100%; display: block; }
+.lab .cap { font-size: 14px; color: var(--soft); margin: 10px 0 0; }
+.btn { font-family: var(--display); font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.bars { display: grid; gap: 6px; }
+.bar { display: grid; grid-template-columns: 110px 1fr 56px; gap: 10px; align-items: center; font-family: var(--mono); font-size: 13.5px; }
+.bar i { display: block; height: 14px; border-radius: 3px; background: var(--accent); transition: width .25s; }
+.bar.top i { background: var(--signal); }
+.bar em { font-style: normal; text-align: right; color: var(--soft); }
+.tokens { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; }
+.tokens span { font-family: var(--mono); font-size: 14px; padding: 3px 6px; border-radius: 4px; white-space: pre; }
+.att-sent { display: flex; flex-wrap: wrap; gap: 6px; font-family: var(--mono); font-size: 16px; }
+.att-sent button { padding: 6px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; transition: background .2s; }
+.att-sent button.focus { outline: 2px solid var(--signal); }
+.input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); font-family: var(--mono); font-size: 15px; }
+.stat { font-family: var(--mono); font-size: 14px; color: var(--soft); margin-top: 8px; }
+
+/* timeline */
+.timeline { list-style: none; padding: 0 !important; margin: 22px 0; display: grid; gap: 0; border-left: 2px solid var(--line); }
+.timeline li { position: relative; padding: 0 0 18px 22px; margin: 0; }
+.timeline li::before { content: ""; position: absolute; left: -7px; top: 8px; width: 12px; height: 12px; border-radius: 50%; background: var(--paper); border: 2px solid var(--accent); }
+.timeline li.big::before { background: var(--accent); }
+.timeline .yr { font-family: var(--mono); font-size: 13px; color: var(--accent); }
+.timeline b { font-family: var(--display); font-size: 16px; display: block; }
+.timeline span { color: var(--soft); font-size: 16px; }
+
+/* pipeline + pyramid */
+.flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 22px 0; counter-reset: f; }
+.flow div { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px; font-size: 15px; position: relative; counter-increment: f; min-width: 0; }
+.flow div::before { content: counter(f); font-family: var(--mono); font-size: 12px; color: var(--paper); background: var(--accent); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 8px; }
+.flow b { font-family: var(--display); display: block; font-size: 15px; }
+.flow span { color: var(--soft); }
+.pyramid { display: grid; gap: 6px; margin: 22px 0; justify-items: center; font-size: 15px; }
+.pyramid div { border-radius: 8px; padding: 10px 14px; text-align: center; color: #fff; }
+.pyramid b { font-family: var(--display); display: block; }
+.pyramid span { font-size: 13.5px; opacity: .92; }
+.tbl { overflow-x: auto; margin: 18px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--display); font-size: 13px; color: var(--soft); font-weight: 600; }
+dl.gloss { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 10px 20px; margin: 18px 0; font-size: 16.5px; }
+dl.gloss dt { font-family: var(--display); font-weight: 600; font-size: 15px; }
+dl.gloss dd { margin: 0; color: var(--soft); }
+.quiz { display: grid; gap: 16px; margin: 20px 0; }
+.q { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; font-size: 16.5px; }
+.q p { margin: 0 0 10px; font-weight: 600; }
+.q .opts { display: grid; gap: 6px; }
+.q button { text-align: left; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
+.q button.right { border-color: var(--good); color: var(--good); }
+.q button.wrong { border-color: var(--bad); color: var(--bad); }
+.q .why { margin-top: 8px; font-size: 15px; color: var(--soft); }
+footer.end { max-width: 1180px; margin: 0 auto; padding-block: 0 60px; color: var(--soft); font-size: 15px; }
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-block: 28px 60px; }
+  .toc { position: static; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .toc ol { grid-template-columns: 1fr 1fr; }
+  .cards, .flow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .lab-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1000px) { .hero canvas { opacity: .18; } }
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .toc ol, .cards, .flow { grid-template-columns: minmax(0, 1fr); }
+  dl.gloss { grid-template-columns: minmax(0, 1fr); gap: 2px 0; } dl.gloss dd { margin-bottom: 10px; }
+  .bar { grid-template-columns: 84px 1fr 48px; }
+  .hero-inner { padding-block: 48px 44px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+</style>
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="hero">
+  <canvas id="heroNet" aria-hidden="true"></canvas>
+  <div class="hero-inner gut">
+    <div class="label">Handbuch · 12 Kapitel · mit Experimenten</div>
+    <h1>Künstliche Intelligenz, <em>von Grund auf</em> erklärt</h1>
+    <p>Was hinter ChatGPT, Claude und Bildgeneratoren wirklich steckt: von der ersten Idee 1950 über neuronale Netze bis zu Transformern, Training, Grenzen und Recht. Ohne Vorwissen, aber ohne Vereinfachungen, die falsch sind.</p>
+    <div class="hero-meta"><span>Lesezeit <b>ca. 45 Minuten</b></span><span>Interaktive Labore <b>6</b></span><span>Stand <b>2026</b></span></div>
+  </div>
+</header>
+
+<div class="layout gut">
+  <nav class="toc" aria-label="Kapitel">
+    <div class="label">Inhalt</div>
+    <ol id="toc">
+      <li><a href="#was-ist-ki">Was ist KI?</a></li>
+      <li><a href="#geschichte">Geschichte</a></li>
+      <li><a href="#ml">Maschinelles Lernen</a></li>
+      <li><a href="#netze">Neuronale Netze</a></li>
+      <li><a href="#deep">Deep Learning</a></li>
+      <li><a href="#llm">Sprachmodelle</a></li>
+      <li><a href="#chatbot">So entsteht ein Chatbot</a></li>
+      <li><a href="#bilder">Bilder, Ton, Video</a></li>
+      <li><a href="#grenzen">Grenzen</a></li>
+      <li><a href="#ethik">Risiken, Ethik, Recht</a></li>
+      <li><a href="#nutzen">KI richtig nutzen</a></li>
+      <li><a href="#glossar">Glossar &amp; Quiz</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <!-- 1 -->
+    <section class="chapter" id="was-ist-ki">
+      <header><div class="label">Kapitel 1</div><h2>Was ist Künstliche Intelligenz überhaupt?</h2></header>
+      <p class="lead">Künstliche Intelligenz (KI) ist der Oberbegriff für Computersysteme, die Aufgaben lösen, für die man bei Menschen Intelligenz bräuchte: Sprache verstehen, Bilder erkennen, Entscheidungen treffen, Probleme lösen.</p>
+      <p>Wichtig ist das Wort <em>Aufgaben</em>. Eine KI „denkt“ nicht so wie ein Mensch, und sie hat nach heutigem Wissensstand kein Bewusstsein. Sie ist ein Programm, das gelernt hat, aus Eingaben passende Ausgaben zu erzeugen. Wie gut sie das kann, hängt davon ab, womit und wie sie trainiert wurde.</p>
+      <h3>Klassisch programmiert oder gelernt</h3>
+      <p>Bei klassischer Software schreibt ein Mensch jede Regel selbst: <em>Wenn die Temperatur über 25 Grad liegt, schalte die Klimaanlage ein.</em> Bei modernem maschinellem Lernen gibt man dem Computer stattdessen sehr viele Beispiele und lässt ihn die Regeln selbst finden. Niemand hat einem Spamfilter erklärt, was Spam ist. Er hat Millionen markierte E-Mails gesehen und daraus Muster abgeleitet.</p>
+      <div class="key"><b class="t">Merksatz</b>Klassische Programme folgen Regeln, die Menschen geschrieben haben. Lernende Systeme leiten ihre Regeln aus Daten ab. Fast alles, was heute „KI“ genannt wird, gehört zur zweiten Gruppe.</div>
+      <h3>Die Begriffe ineinander</h3>
+      <div class="wide"><svg viewBox="0 0 640 300" role="img" aria-label="Verschachtelte Kreise: KI umfasst Maschinelles Lernen, das Deep Learning umfasst, das Generative KI umfasst" style="width:100%;max-width:640px;height:auto;display:block;margin:10px 0 20px">
+        <ellipse cx="320" cy="150" rx="310" ry="140" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <ellipse cx="360" cy="162" rx="230" ry="110" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <ellipse cx="400" cy="174" rx="150" ry="80" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <ellipse cx="430" cy="185" rx="80" ry="48" fill="var(--signal)" fill-opacity=".2" stroke="var(--signal)" stroke-width="1.5"/>
+        <text x="40" y="150" fill="var(--ink)" font-family="Sora, sans-serif" font-size="15" font-weight="600">Künstliche</text><text x="40" y="170" fill="var(--ink)" font-family="Sora, sans-serif" font-size="15" font-weight="600">Intelligenz</text>
+        <text x="148" y="140" fill="var(--ink)" font-family="Sora, sans-serif" font-size="14">Maschinelles</text><text x="148" y="158" fill="var(--ink)" font-family="Sora, sans-serif" font-size="14">Lernen</text>
+        <text x="268" y="160" fill="var(--ink)" font-family="Sora, sans-serif" font-size="14">Deep</text><text x="268" y="178" fill="var(--ink)" font-family="Sora, sans-serif" font-size="14">Learning</text>
+        <text x="430" y="182" text-anchor="middle" fill="var(--ink)" font-family="Sora, sans-serif" font-size="13" font-weight="600">Generative</text><text x="430" y="199" text-anchor="middle" fill="var(--ink)" font-family="Sora, sans-serif" font-size="13" font-weight="600">KI</text>
+      </svg></div>
+      <ul>
+        <li><b>Künstliche Intelligenz:</b> das ganze Feld, inklusive alter Regelsysteme und Schachprogramme.</li>
+        <li><b>Maschinelles Lernen:</b> Systeme, die aus Daten lernen statt aus festen Regeln.</li>
+        <li><b>Deep Learning:</b> maschinelles Lernen mit tiefen neuronalen Netzen, also vielen Schichten.</li>
+        <li><b>Generative KI:</b> Deep-Learning-Modelle, die neue Inhalte erzeugen: Texte, Bilder, Musik, Code.</li>
+      </ul>
+      <h3>Schwache und starke KI</h3>
+      <p>Alle heutigen Systeme gelten als <b>schwache</b> oder <b>enge KI</b>: Sie sind in bestimmten Aufgaben sehr gut, manchmal besser als Menschen, aber nicht allgemein intelligent. Eine <b>starke KI</b> oder <b>AGI</b> (Artificial General Intelligence) würde jede geistige Aufgabe so gut lösen wie ein Mensch. Ob und wann es das geben wird, ist unter Fachleuten umstritten. Moderne Sprachmodelle können zwar sehr viele verschiedene Dinge, haben aber deutliche Schwächen, die du in Kapitel 9 kennenlernst.</p>
+    </section>
+
+    <!-- 2 -->
+    <section class="chapter" id="geschichte">
+      <header><div class="label">Kapitel 2</div><h2>Eine kurze Geschichte der KI</h2></header>
+      <p class="lead">KI ist keine Erfindung der letzten Jahre. Die Idee ist über 70 Jahre alt, und die Forschung erlebte mehrere Hochs und tiefe Täler.</p>
+      <ol class="timeline">
+        <li class="big"><span class="yr">1950</span><b>Alan Turing fragt: Können Maschinen denken?</b><span>In seinem Aufsatz „Computing Machinery and Intelligence“ schlägt er den später nach ihm benannten Turing-Test vor.</span></li>
+        <li class="big"><span class="yr">1956</span><b>Dartmouth-Konferenz</b><span>John McCarthy und andere prägen den Begriff „Artificial Intelligence“. Das gilt als Geburtsstunde des Fachgebiets.</span></li>
+        <li><span class="yr">1958</span><b>Das Perzeptron</b><span>Frank Rosenblatt baut ein frühes lernfähiges künstliches Neuron.</span></li>
+        <li><span class="yr">1969</span><b>Kritik und Ernüchterung</b><span>Marvin Minsky und Seymour Papert zeigen die Grenzen einfacher Perzeptrons. Die Forschung an neuronalen Netzen verliert an Schwung.</span></li>
+        <li><span class="yr">1970er–90er</span><b>KI-Winter und Expertensysteme</b><span>Große Versprechen bleiben unerfüllt, Fördergelder brechen ein. Dazwischen erleben regelbasierte Expertensysteme einen kurzen Boom.</span></li>
+        <li><span class="yr">1986</span><b>Backpropagation wird bekannt</b><span>Rumelhart, Hinton und Williams zeigen, wie mehrschichtige Netze effizient trainiert werden können.</span></li>
+        <li><span class="yr">1997</span><b>Deep Blue schlägt Kasparow</b><span>IBMs Schachcomputer besiegt den Weltmeister, allerdings vor allem durch Rechenkraft und Suche, nicht durch Lernen.</span></li>
+        <li class="big"><span class="yr">2012</span><b>AlexNet und der Deep-Learning-Durchbruch</b><span>Ein tiefes neuronales Netz, trainiert auf Grafikkarten, gewinnt den Bilderkennungs-Wettbewerb ImageNet mit großem Abstand.</span></li>
+        <li><span class="yr">2016</span><b>AlphaGo besiegt Lee Sedol</b><span>DeepMinds Programm gewinnt im Go, einem Spiel, das als viel zu komplex für Computer galt.</span></li>
+        <li class="big"><span class="yr">2017</span><b>„Attention Is All You Need“</b><span>Forschende von Google stellen die Transformer-Architektur vor. Sie ist die Grundlage fast aller heutigen Sprachmodelle.</span></li>
+        <li><span class="yr">2020</span><b>GPT-3 und AlphaFold 2</b><span>GPT-3 mit 175 Milliarden Parametern zeigt, wie viel Größe bringt. AlphaFold 2 sagt Proteinstrukturen mit bis dahin unerreichter Genauigkeit voraus.</span></li>
+        <li class="big"><span class="yr">2022</span><b>ChatGPT und Bildgeneratoren</b><span>Im November erscheint ChatGPT und erreicht in kürzester Zeit Millionen Menschen. Im selben Jahr machen Bildmodelle wie Stable Diffusion generative KI für alle zugänglich.</span></li>
+        <li><span class="yr">2023–2024</span><b>Konkurrenz und Anerkennung</b><span>Zahlreiche Modelle wie Claude, Gemini und offene Modelle folgen. 2024 gehen Nobelpreise an KI-Pioniere: Physik an John Hopfield und Geoffrey Hinton, Chemie unter anderem an Demis Hassabis und John Jumper für AlphaFold. Im August 2024 tritt der EU AI Act in Kraft.</span></li>
+        <li><span class="yr">seit 2025</span><b>Denkende Modelle und Agenten</b><span>Modelle, die vor der Antwort Zwischenschritte durchrechnen, und KI-Agenten, die selbstständig Werkzeuge bedienen, rücken in den Mittelpunkt.</span></li>
+      </ol>
+      <div class="key"><b class="t">Warum gerade jetzt?</b>Drei Dinge kamen zusammen: riesige Datenmengen aus dem Internet, enorme Rechenleistung durch Grafikkarten und bessere Methoden wie den Transformer. Keins davon hätte allein gereicht.</div>
+    </section>
+
+    <!-- 3 -->
+    <section class="chapter" id="ml">
+      <header><div class="label">Kapitel 3</div><h2>Maschinelles Lernen: Lernen aus Beispielen</h2></header>
+      <p class="lead">Ein Modell ist im Kern eine mathematische Funktion mit vielen einstellbaren Zahlen. Lernen heißt, diese Zahlen so lange anzupassen, bis die Funktion für die Beispiele die richtigen Antworten liefert.</p>
+      <h3>Die drei Grundformen</h3>
+      <div class="cards wide">
+        <div class="card"><h4>Überwachtes Lernen</h4><p>Jedes Beispiel hat die richtige Antwort dabei, ein sogenanntes Label. Das Modell lernt, von Eingabe zu Antwort zu kommen.</p><div class="ex">Foto → „Katze“ oder „Hund“</div></div>
+        <div class="card"><h4>Unüberwachtes Lernen</h4><p>Keine Antworten vorgegeben. Das Modell sucht selbst nach Strukturen, Gruppen oder Auffälligkeiten.</p><div class="ex">Kunden in Gruppen sortieren</div></div>
+        <div class="card"><h4>Bestärkendes Lernen</h4><p>Das Modell handelt in einer Umgebung und bekommt Belohnungen oder Strafen. Es lernt durch Ausprobieren.</p><div class="ex">Spiele, Robotik, Feinschliff von Chatbots</div></div>
+      </div>
+      <p>Große Sprachmodelle nutzen eine Variante namens <b>selbstüberwachtes Lernen</b>: Die Labels stecken schon in den Daten selbst. Aus dem Satz „Der Himmel ist blau“ wird automatisch die Aufgabe „Der Himmel ist ___“ mit der Lösung „blau“. So kann man mit Billionen Wörtern trainieren, ohne dass Menschen jedes Beispiel beschriften.</p>
+      <h3>Training, Validierung, Test</h3>
+      <p>Daten werden aufgeteilt. Mit den <b>Trainingsdaten</b> lernt das Modell. Mit den <b>Validierungsdaten</b> stellen Entwickler Einstellungen ein. Die <b>Testdaten</b> sieht das Modell erst ganz am Ende, um ehrlich zu messen, wie gut es bei Unbekanntem ist.</p>
+      <div class="analogy"><b class="t">Vergleich</b>Wer für eine Prüfung nur die Lösungen alter Klausuren auswendig lernt, besteht diese Klausuren perfekt, versagt aber bei neuen Fragen. Genau das nennt man <b>Overfitting</b>. Ein gutes Modell muss verallgemeinern, nicht auswendig lernen.</div>
+      <h3>Was ein Modell lernt, bestimmen die Daten</h3>
+      <p>Ein Modell kann nur Muster finden, die in seinen Daten stecken. Sind die Daten einseitig, lückenhaft oder fehlerhaft, ist es das Modell auch. Fachleute sagen dazu „Garbage in, garbage out“. Ein großer Teil der echten KI-Arbeit besteht deshalb im Sammeln, Prüfen und Bereinigen von Daten.</p>
+    </section>
+
+    <!-- 4 -->
+    <section class="chapter" id="netze">
+      <header><div class="label">Kapitel 4</div><h2>Neuronale Netze: das Herzstück</h2></header>
+      <p class="lead">Neuronale Netze sind lose vom Gehirn inspiriert, funktionieren aber ganz anders. Sie bestehen aus vielen einfachen Recheneinheiten, die in Schichten verbunden sind.</p>
+      <h3>Ein einzelnes Neuron</h3>
+      <p>Ein künstliches Neuron macht nur drei Dinge. Es multipliziert jede Eingabe mit einem <b>Gewicht</b>, zählt alles zusammen und addiert einen <b>Bias</b>. Dann schickt es das Ergebnis durch eine <b>Aktivierungsfunktion</b>, die entscheidet, wie stark das Neuron „feuert“. Die Gewichte sind die Zahlen, die beim Training gelernt werden.</p>
+      <div class="lab wide" id="lab-neuron">
+        <div class="lab-head"><h4>Labor 1 · Ein Neuron von Hand einstellen</h4><span>interaktiv</span></div>
+        <div class="lab-grid">
+          <div>
+            <div class="ctrl"><label for="nx1">Eingabe x₁ <output id="onx1"></output></label><input type="range" id="nx1" min="-1" max="1" step="0.05" value="0.8"></div>
+            <div class="ctrl"><label for="nx2">Eingabe x₂ <output id="onx2"></output></label><input type="range" id="nx2" min="-1" max="1" step="0.05" value="-0.3"></div>
+            <div class="ctrl"><label for="nw1">Gewicht w₁ <output id="onw1"></output></label><input type="range" id="nw1" min="-3" max="3" step="0.1" value="1.5"></div>
+            <div class="ctrl"><label for="nw2">Gewicht w₂ <output id="onw2"></output></label><input type="range" id="nw2" min="-3" max="3" step="0.1" value="2"></div>
+            <div class="ctrl"><label for="nb">Bias b <output id="onb"></output></label><input type="range" id="nb" min="-3" max="3" step="0.1" value="-0.2"></div>
+          </div>
+          <div><canvas id="cNeuron" height="230"></canvas></div>
+        </div>
+        <p class="cap" id="neuronTxt"></p>
+      </div>
+      <h3>Schichten</h3>
+      <p>Viele Neuronen nebeneinander bilden eine <b>Schicht</b>. Die Eingabeschicht nimmt die Daten auf, etwa die Pixel eines Bildes. Danach folgen <b>versteckte Schichten</b>, und am Ende gibt die Ausgabeschicht das Ergebnis aus. Jede Schicht baut auf der vorherigen auf: Bei der Bilderkennung erkennen frühe Schichten Kanten, mittlere Formen wie Augen oder Räder und späte Schichten ganze Objekte.</p>
+      <h3>Wie ein Netz lernt: Fehler messen, Gewichte nachstellen</h3>
+      <ol>
+        <li><b>Vorhersage:</b> Das Netz bekommt ein Beispiel und rechnet eine Antwort aus.</li>
+        <li><b>Fehler messen:</b> Eine <b>Verlustfunktion</b> (Loss) misst, wie weit die Antwort danebenlag.</li>
+        <li><b>Backpropagation:</b> Rückwärts durch das Netz wird berechnet, wie stark jedes Gewicht zum Fehler beigetragen hat.</li>
+        <li><b>Gradientenabstieg:</b> Jedes Gewicht wird ein kleines Stück in die Richtung verschoben, die den Fehler verkleinert.</li>
+      </ol>
+      <p>Das wird millionen- oder milliardenfach wiederholt. Die Schrittgröße heißt <b>Lernrate</b>. Ist sie zu klein, lernt das Netz quälend langsam. Ist sie zu groß, springt es über das Ziel hinaus.</p>
+      <div class="lab wide" id="lab-gd">
+        <div class="lab-head"><h4>Labor 2 · Gradientenabstieg</h4><span>interaktiv</span></div>
+        <div class="lab-grid">
+          <div>
+            <div class="ctrl"><label for="lr">Lernrate <output id="olr"></output></label><input type="range" id="lr" min="0.02" max="1.1" step="0.02" value="0.15"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="gdStep" type="button">Einen Schritt</button><button class="btn" id="gdRun" type="button">20 Schritte</button><button class="btn" id="gdReset" type="button">Neu starten</button></div>
+            <p class="stat" id="gdStat"></p>
+          </div>
+          <div><canvas id="cGd" height="230"></canvas></div>
+        </div>
+        <p class="cap">Die Kurve zeigt den Fehler in Abhängigkeit von einem einzigen Gewicht. Echte Netze haben Milliarden Gewichte, das Prinzip bleibt gleich: bergab gehen. Probiere eine Lernrate über 1,0 aus.</p>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="chapter" id="deep">
+      <header><div class="label">Kapitel 5</div><h2>Deep Learning und die Macht der Größe</h2></header>
+      <p class="lead">„Deep“ bezieht sich auf die Tiefe, also die Zahl der Schichten. Moderne Modelle haben Dutzende bis Hunderte Schichten und Milliarden Parameter.</p>
+      <h3>Parameter</h3>
+      <p>Parameter sind alle gelernten Zahlen eines Modells, vor allem die Gewichte. GPT-2 hatte 2019 rund 1,5 Milliarden, GPT-3 im Jahr 2020 schon 175 Milliarden. Viele aktuelle Modelle sind noch größer, die genauen Zahlen veröffentlichen die Hersteller oft nicht.</p>
+      <h3>Skalierungsgesetze</h3>
+      <p>Forschende haben beobachtet, dass Sprachmodelle ziemlich vorhersagbar besser werden, wenn man drei Dinge gemeinsam vergrößert: die Zahl der Parameter, die Menge der Trainingsdaten und die Rechenleistung. Das erklärt das Wettrennen um immer größere Rechenzentren. Inzwischen wird zusätzlich mehr Rechenzeit bei der Antwort selbst eingesetzt, damit Modelle länger „nachdenken“ können.</p>
+      <h3>Warum Grafikkarten?</h3>
+      <p>Neuronale Netze bestehen fast nur aus Matrizenmultiplikationen, also sehr vielen gleichartigen Rechnungen, die gleichzeitig laufen können. Grafikkarten (GPUs) wurden ursprünglich für Videospiele gebaut, um Millionen Pixel parallel zu berechnen. Genau diese Stärke brauchen auch neuronale Netze. Große Modelle werden heute auf Tausenden spezialisierten Chips gleichzeitig trainiert, oft über Wochen oder Monate.</p>
+      <div class="cards wide">
+        <div class="card"><h4>Bilder: CNNs</h4><p>Faltungsnetze (Convolutional Neural Networks) schieben kleine Filter über ein Bild und erkennen lokale Muster. Lange der Standard für Bilderkennung.</p></div>
+        <div class="card"><h4>Sequenzen: RNNs</h4><p>Rekurrente Netze verarbeiten Text Wort für Wort und merken sich einen Zustand. Sie taten sich schwer mit langen Texten und wurden weitgehend vom Transformer abgelöst.</p></div>
+        <div class="card"><h4>Alles: Transformer</h4><p>Verarbeitet alle Teile einer Eingabe gleichzeitig und setzt sie über „Attention“ in Beziehung. Heute Standard für Text und zunehmend für Bilder, Ton und Video.</p></div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="chapter" id="llm">
+      <header><div class="label">Kapitel 6</div><h2>Große Sprachmodelle und der Transformer</h2></header>
+      <p class="lead">Ein großes Sprachmodell (Large Language Model, LLM) macht im Kern genau eine Sache: Es sagt vorher, welches Textstück als Nächstes kommt. Alles andere entsteht daraus.</p>
+      <h3>Schritt 1: Text wird in Tokens zerlegt</h3>
+      <p>Modelle lesen keine Buchstaben und keine ganzen Wörter, sondern <b>Tokens</b>. Das sind häufige Wortteile. Häufige Wörter sind ein Token, seltene oder lange Wörter werden in mehrere Stücke zerlegt. Im Englischen entspricht ein Token grob drei Vierteln eines Wortes. Deutsch braucht wegen langer Wörter oft mehr Tokens.</p>
+      <div class="lab wide" id="lab-tok">
+        <div class="lab-head"><h4>Labor 3 · Tokenisierung</h4><span>vereinfachte Darstellung</span></div>
+        <label for="tokIn" class="ctrl" style="margin-bottom:6px"><span style="color:var(--soft)">Schreib einen Satz</span></label>
+        <input id="tokIn" class="input" value="Donaudampfschifffahrt ist ein sehr langes Wort.">
+        <div class="tokens" id="tokOut"></div>
+        <p class="stat" id="tokStat"></p>
+        <p class="cap">Echte Tokenizer lernen ihr Vokabular statistisch aus riesigen Textmengen (zum Beispiel mit dem Verfahren Byte-Pair Encoding). Diese Demo zerlegt nach einer einfachen Regel, zeigt aber das Prinzip.</p>
+      </div>
+      <h3>Schritt 2: Tokens werden zu Zahlenvektoren</h3>
+      <p>Jedes Token wird in eine lange Liste von Zahlen übersetzt, ein sogenanntes <b>Embedding</b>, oft mit Tausenden Dimensionen. Diese Zahlen werden gelernt. Das Erstaunliche: Wörter mit ähnlicher Bedeutung landen nah beieinander. „König“ und „Königin“ liegen nah zusammen, „Banane“ weit weg. Bedeutung wird so zu Geometrie, mit der man rechnen kann.</p>
+      <h3>Schritt 3: Attention, das Kernstück</h3>
+      <p>Im Satz „Die Katze saß auf der Matte, weil sie müde war“ muss das Modell herausfinden, dass „sie“ die Katze meint und nicht die Matte. Genau dafür gibt es <b>Self-Attention</b>: Jedes Token schaut auf alle anderen Tokens und entscheidet, wie wichtig sie für seine Bedeutung sind. Ein Transformer hat viele solcher Attention-Köpfe in vielen Schichten, die jeweils auf andere Beziehungen achten, etwa Grammatik, Bezüge oder Themen.</p>
+      <div class="lab wide" id="lab-att">
+        <div class="lab-head"><h4>Labor 4 · Worauf achtet ein Wort?</h4><span>Beispielwerte zur Veranschaulichung</span></div>
+        <p style="margin:0 0 10px;color:var(--soft);font-size:15px">Tippe auf ein Wort. Je kräftiger ein anderes Wort eingefärbt ist, desto mehr Aufmerksamkeit bekommt es.</p>
+        <div class="att-sent" id="attSent"></div>
+        <p class="cap" id="attTxt"></p>
+      </div>
+      <h3>Schritt 4: Das nächste Token vorhersagen</h3>
+      <p>Am Ende berechnet das Modell für jedes Token seines Vokabulars, meist Zehntausende bis über hunderttausend, eine Wahrscheinlichkeit. Dann wird eins ausgewählt, an den Text angehängt, und alles beginnt von vorn. Ein Text entsteht also Token für Token. Wie zufällig dabei ausgewählt wird, steuert die <b>Temperatur</b>.</p>
+      <div class="lab wide" id="lab-next">
+        <div class="lab-head"><h4>Labor 5 · Nächstes Wort und Temperatur</h4><span>Beispielwerte zur Veranschaulichung</span></div>
+        <p style="margin:0 0 6px;font-family:var(--mono);font-size:16px">„Am Wochenende gehe ich mit meinem Hund in den ___“</p>
+        <div class="ctrl" style="max-width:360px"><label for="temp">Temperatur <output id="otemp"></output></label><input type="range" id="temp" min="0.1" max="2" step="0.05" value="1"></div>
+        <div class="bars" id="nextBars"></div>
+        <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn primary" id="sampleBtn" type="button">Wort ziehen</button><span class="mono" id="sampleOut" style="font-size:14px;color:var(--soft)"></span></div>
+        <p class="cap">Niedrige Temperatur: fast immer das wahrscheinlichste Wort, gut für Fakten und Code. Hohe Temperatur: mehr Überraschung und Kreativität, aber auch mehr Unsinn.</p>
+      </div>
+      <h3>Kontextfenster</h3>
+      <p>Ein Modell kann nur eine begrenzte Menge Text auf einmal berücksichtigen, das <b>Kontextfenster</b>. Es wird in Tokens gemessen und reicht bei aktuellen Modellen von einigen Zehntausend bis über eine Million Tokens. Was nicht ins Fenster passt, „sieht“ das Modell nicht. Ein Sprachmodell hat außerdem kein Gedächtnis zwischen Gesprächen, außer die Anwendung speichert Informationen gezielt und gibt sie ihm wieder mit.</p>
+      <div class="key"><b class="t">Der wichtigste Gedanke dieses Kapitels</b>Ein Sprachmodell ist eine extrem leistungsfähige Vorhersagemaschine für Text. Um Text gut vorherzusagen, muss es sehr viel über Sprache, Fakten und Zusammenhänge gelernt haben. Ob man das „Verstehen“ nennen sollte, ist eine offene Debatte.</div>
+    </section>
+
+    <!-- 7 -->
+    <section class="chapter" id="chatbot">
+      <header><div class="label">Kapitel 7</div><h2>Wie aus einem Sprachmodell ein Chatbot wird</h2></header>
+      <p class="lead">Ein frisch trainiertes Sprachmodell kann Text fortsetzen, aber noch kein hilfreiches Gespräch führen. Dafür sind mehrere Trainingsstufen nötig.</p>
+      <div class="flow wide">
+        <div><b>Vortraining</b><span>Das Modell lernt an Billionen Tokens aus Büchern, Webseiten und Code, das nächste Token vorherzusagen. Das ist der teuerste Schritt.</span></div>
+        <div><b>Feinabstimmung</b><span>Mit vielen Beispielgesprächen lernt es, auf Fragen und Anweisungen hilfreich zu antworten statt nur weiterzuschreiben.</span></div>
+        <div><b>Feedback-Training</b><span>Menschen oder Prüfmodelle bewerten Antworten. Per bestärkendem Lernen werden gute Antworten wahrscheinlicher (RLHF und ähnliche Verfahren).</span></div>
+        <div><b>Tests &amp; Sicherheit</b><span>Das Modell wird auf Fehler, Missbrauch und Schwächen geprüft und mit Schutzregeln versehen, bevor es veröffentlicht wird.</span></div>
+      </div>
+      <h3>Was passiert, wenn du eine Frage stellst</h3>
+      <p>Deine Nachricht wird zusammen mit einer unsichtbaren Systemanweisung des Anbieters und dem bisherigen Gesprächsverlauf in Tokens zerlegt. Das Modell berechnet daraus Token für Token die Antwort. Diesen Schritt nennt man <b>Inferenz</b>. Die Gewichte des Modells ändern sich dabei nicht. Es lernt also nicht live aus deinem Gespräch, selbst wenn es so wirkt.</p>
+      <h3>Werkzeuge, Suche und Agenten</h3>
+      <p>Viele Chatbots können heute zusätzlich im Internet suchen, Code ausführen oder Dateien lesen. Technisch erzeugt das Modell dafür einen strukturierten Werkzeug-Aufruf, die Anwendung führt ihn aus und gibt das Ergebnis zurück. Bei der Methode <b>RAG</b> (Retrieval-Augmented Generation) werden passende Dokumente gesucht und dem Modell mitgegeben, damit es mit aktuellen oder firmeneigenen Informationen antwortet. Ein <b>Agent</b> verkettet viele solcher Schritte selbstständig, um eine größere Aufgabe zu erledigen.</p>
+    </section>
+
+    <!-- 8 -->
+    <section class="chapter" id="bilder">
+      <header><div class="label">Kapitel 8</div><h2>Bilder, Ton und Video</h2></header>
+      <p class="lead">Bildgeneratoren arbeiten anders als Sprachmodelle. Die meisten nutzen sogenannte Diffusionsmodelle.</p>
+      <h3>Diffusion: vom Rauschen zum Bild</h3>
+      <p>Beim Training nimmt man echte Bilder und fügt Schritt für Schritt Rauschen hinzu, bis nur noch Pixelschnee übrig ist. Das Modell lernt die Umkehrung: aus einem verrauschten Bild ein etwas weniger verrauschtes zu machen. Zum Erzeugen startet es mit reinem Zufallsrauschen und entfernt in vielen Schritten das Rauschen. Dein Text-Prompt steuert dabei, in welche Richtung das passiert.</p>
+      <div class="lab wide" id="lab-diff">
+        <div class="lab-head"><h4>Labor 6 · Entrauschen in Schritten</h4><span>vereinfachte Darstellung</span></div>
+        <div class="ctrl" style="max-width:420px"><label for="dstep">Schritt <output id="odstep"></output></label><input type="range" id="dstep" min="0" max="20" step="1" value="4"></div>
+        <canvas id="cDiff" height="220"></canvas>
+        <p class="cap">Links reines Rauschen, nach rechts weniger. Ein echtes Modell sagt in jedem Schritt vorher, welcher Teil des Bildes Rauschen ist, und zieht ihn ab. Hier ist das Zielbild ein einfaches Motiv.</p>
+      </div>
+      <h3>Multimodale Modelle</h3>
+      <p>Viele aktuelle Modelle sind <b>multimodal</b>: Sie verarbeiten Text, Bilder und teils Ton in einem einzigen Modell. Dazu werden Bilder ebenfalls in Tokens zerlegt, etwa in kleine Bildausschnitte, und wie Wörter behandelt. So kann ein Modell ein Foto beschreiben oder eine Rechnung aus einem Bild abtippen.</p>
+      <h3>Sprache und Video</h3>
+      <p>Spracherkennung wandelt Tonaufnahmen in Text um, Sprachsynthese erzeugt natürlich klingende Stimmen. Moderne Systeme können Stimmen nach wenigen Sekunden Hörprobe imitieren, was großartige Anwendungen, aber auch Betrugsrisiken mit sich bringt. Videomodelle erzeugen kurze Clips, kämpfen aber noch mit Physik und Konsistenz über längere Zeit.</p>
+    </section>
+
+    <!-- 9 -->
+    <section class="chapter" id="grenzen">
+      <header><div class="label">Kapitel 9</div><h2>Was KI (noch) nicht kann</h2></header>
+      <p class="lead">Wer KI gut nutzen will, muss ihre Schwächen kennen. Die meisten Probleme folgen direkt aus der Art, wie die Modelle gebaut sind.</p>
+      <div class="tbl wide"><table>
+        <thead><tr><th>Schwäche</th><th>Was passiert</th><th>Warum</th></tr></thead>
+        <tbody>
+          <tr><td><b>Halluzinationen</b></td><td>Das Modell erfindet überzeugend klingende Fakten, Zitate oder Quellen.</td><td>Es erzeugt wahrscheinlichen Text, nicht geprüfte Wahrheit. Ein erfundener, aber plausibler Satz ist für das Modell oft genauso wahrscheinlich.</td></tr>
+          <tr><td><b>Wissensstand</b></td><td>Neuere Ereignisse kennt es nicht oder falsch.</td><td>Das Training endet an einem Stichtag. Ohne Suchfunktion weiß es nichts danach.</td></tr>
+          <tr><td><b>Rechnen &amp; Zählen</b></td><td>Fehler bei langen Rechnungen oder beim Zählen von Buchstaben.</td><td>Es sieht Tokens statt einzelner Zeichen und rechnet nicht wie ein Taschenrechner. Werkzeuge helfen.</td></tr>
+          <tr><td><b>Verzerrungen (Bias)</b></td><td>Klischees über Geschlecht, Herkunft oder Berufe.</td><td>Die Trainingsdaten spiegeln Vorurteile aus der echten Welt wider.</td></tr>
+          <tr><td><b>Gefälligkeit</b></td><td>Es stimmt dir zu leicht zu, auch wenn du falsch liegst.</td><td>Beim Feedback-Training wurden zustimmende Antworten oft besser bewertet.</td></tr>
+          <tr><td><b>Manipulierbarkeit</b></td><td>Versteckte Anweisungen in Texten oder Webseiten lenken das Modell um (Prompt Injection).</td><td>Das Modell unterscheidet nicht zuverlässig zwischen Anweisungen und Daten.</td></tr>
+        </tbody>
+      </table></div>
+      <div class="key"><b class="t">Faustregel</b>Je wichtiger eine Information ist, etwa bei Gesundheit, Recht, Geld oder Fakten für ein Video, desto mehr musst du sie mit einer zweiten, verlässlichen Quelle prüfen.</div>
+      <h3>Versteht KI, was sie sagt?</h3>
+      <p>Darüber streiten selbst Fachleute. Die eine Seite sagt: Es ist nur Statistik über Wörter, ein „stochastischer Papagei“. Die andere Seite verweist darauf, dass Modelle intern abstrakte Konzepte bilden, die sich messen und sogar gezielt verändern lassen. Die Forschung dazu heißt <b>Interpretierbarkeit</b>. Sicher ist nur: Modelle verhalten sich in vielen Situationen so, als ob sie verstehen, und in anderen scheitern sie auf eine Weise, die kein Mensch so machen würde.</p>
+    </section>
+
+    <!-- 10 -->
+    <section class="chapter" id="ethik">
+      <header><div class="label">Kapitel 10</div><h2>Risiken, Ethik und Recht</h2></header>
+      <p class="lead">KI verändert Arbeit, Medien und Politik. Mit den Chancen kommen echte Risiken, die Gesellschaft und Gesetzgeber gerade sortieren.</p>
+      <div class="cards wide">
+        <div class="card"><h4>Deepfakes &amp; Betrug</h4><p>Gefälschte Bilder, Videos und Stimmen werden immer überzeugender, etwa für Fake News oder Anrufe mit geklonten Stimmen.</p></div>
+        <div class="card"><h4>Arbeit</h4><p>Viele Tätigkeiten werden sich verändern, manche wegfallen, neue entstehen. Wie stark und wie schnell, ist umstritten.</p></div>
+        <div class="card"><h4>Urheberrecht</h4><p>Ob das Training mit geschützten Werken erlaubt ist und wem KI-Ergebnisse gehören, beschäftigt gerade viele Gerichte.</p></div>
+        <div class="card"><h4>Datenschutz</h4><p>Was du in einen Chatbot tippst, kann gespeichert und je nach Anbieter für Training genutzt werden. Keine sensiblen Daten eingeben.</p></div>
+        <div class="card"><h4>Energie &amp; Ressourcen</h4><p>Training und Betrieb großer Modelle brauchen viel Strom und Kühlwasser. Rechenzentren wachsen deshalb stark.</p></div>
+        <div class="card"><h4>Kontrolle &amp; Sicherheit</h4><p>Je fähiger Systeme werden, desto wichtiger ist, dass sie tun, was Menschen beabsichtigen. Dieses Forschungsfeld heißt Alignment.</p></div>
+      </div>
+      <h3>Der EU AI Act</h3>
+      <p>Die EU hat mit der KI-Verordnung (AI Act) das weltweit erste umfassende KI-Gesetz beschlossen. Es trat am 1. August 2024 in Kraft und gilt schrittweise. Es teilt KI-Anwendungen nach ihrem Risiko ein: Je gefährlicher der Einsatz, desto strenger die Regeln.</p>
+      <div class="pyramid wide">
+        <div style="width:min(100%,280px);background:var(--bad)"><b>Unannehmbares Risiko</b><span>verboten, z. B. Social Scoring durch Behörden</span></div>
+        <div style="width:min(100%,420px);background:var(--signal)"><b>Hohes Risiko</b><span>strenge Auflagen, z. B. KI bei Bewerbungen, Krediten, Medizin</span></div>
+        <div style="width:min(100%,560px);background:var(--accent)"><b>Begrenztes Risiko</b><span>Transparenzpflichten, z. B. Chatbots und Deepfakes kennzeichnen</span></div>
+        <div style="width:min(100%,700px);background:var(--good)"><b>Minimales Risiko</b><span>keine besonderen Pflichten, z. B. Spamfilter, KI in Videospielen</span></div>
+      </div>
+      <div class="tbl wide"><table>
+        <thead><tr><th>Ab</th><th>Was gilt</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">02.02.2025</td><td>Verbote für KI mit unannehmbarem Risiko, Pflicht zu KI-Kompetenz in Unternehmen</td></tr>
+          <tr><td class="mono">02.08.2025</td><td>Regeln für Anbieter großer KI-Modelle für allgemeine Zwecke (wie die hinter Chatbots)</td></tr>
+          <tr><td class="mono">02.08.2026</td><td>Der Großteil der übrigen Pflichten, unter anderem für Hochrisiko-Anwendungen und Transparenz</td></tr>
+          <tr><td class="mono">02.08.2027</td><td>Regeln für Hochrisiko-KI in bereits regulierten Produkten wie Medizingeräten</td></tr>
+        </tbody>
+      </table></div>
+      <p style="font-size:15px;color:var(--soft)">Die Fristen entsprechen dem ursprünglich beschlossenen Zeitplan. Die EU hat Anpassungen und Verschiebungen einzelner Pflichten diskutiert. Den aktuellen Stand findest du im Amtsblatt der EU (Verordnung (EU) 2024/1689).</p>
+    </section>
+
+    <!-- 11 -->
+    <section class="chapter" id="nutzen">
+      <header><div class="label">Kapitel 11</div><h2>KI richtig nutzen</h2></header>
+      <p class="lead">Mit dem Wissen aus den letzten Kapiteln kannst du KI deutlich besser einsetzen als die meisten. Ein paar Regeln machen den größten Unterschied.</p>
+      <h3>Gute Anweisungen schreiben</h3>
+      <ul>
+        <li><b>Kontext geben:</b> Wer bist du, wofür brauchst du das Ergebnis, wer liest es?</li>
+        <li><b>Konkret werden:</b> Länge, Format, Ton und Zielgruppe angeben. „Erkläre Zinseszins in 3 Sätzen für 16-Jährige“ schlägt „Erkläre Zinseszins“.</li>
+        <li><b>Beispiele zeigen:</b> Ein oder zwei Beispiele für das gewünschte Ergebnis wirken oft besser als lange Beschreibungen.</li>
+        <li><b>Schrittweise arbeiten:</b> Große Aufgaben in Teile zerlegen und Zwischenergebnisse prüfen.</li>
+        <li><b>Nachfragen erlauben:</b> „Stell mir Rückfragen, bevor du anfängst“ verhindert Missverständnisse.</li>
+      </ul>
+      <h3>Ergebnisse prüfen</h3>
+      <ul>
+        <li>Zahlen, Zitate und Quellen immer selbst nachprüfen.</li>
+        <li>Nach Quellen fragen und diese tatsächlich öffnen. Erfundene Links sind typisch.</li>
+        <li>Bei wichtigen Fragen dieselbe Frage anders formuliert stellen und Antworten vergleichen.</li>
+        <li>Keine Passwörter, Gesundheitsdaten oder privaten Infos anderer Menschen eingeben.</li>
+      </ul>
+      <div class="analogy"><b class="t">Vergleich</b>Behandle eine KI wie einen sehr belesenen, schnellen, aber manchmal übermütigen Praktikanten. Sie nimmt dir viel Arbeit ab, aber die Verantwortung für das Ergebnis bleibt bei dir.</div>
+    </section>
+
+    <!-- 12 -->
+    <section class="chapter" id="glossar">
+      <header><div class="label">Kapitel 12</div><h2>Glossar und Quiz</h2></header>
+      <dl class="gloss">
+        <dt>Agent</dt><dd>KI-System, das selbstständig mehrere Schritte plant und Werkzeuge nutzt, um ein Ziel zu erreichen.</dd>
+        <dt>Alignment</dt><dd>Forschung daran, dass KI-Systeme das tun, was Menschen wirklich beabsichtigen.</dd>
+        <dt>Attention</dt><dd>Mechanismus, mit dem ein Transformer gewichtet, welche Teile der Eingabe für jedes Token wichtig sind.</dd>
+        <dt>Backpropagation</dt><dd>Verfahren, das berechnet, wie jedes Gewicht zum Fehler beigetragen hat.</dd>
+        <dt>Bias</dt><dd>Zweierlei: der verschiebbare Grundwert eines Neurons und systematische Verzerrungen in Daten oder Ergebnissen.</dd>
+        <dt>Diffusionsmodell</dt><dd>Generatives Modell, das Bilder durch schrittweises Entfernen von Rauschen erzeugt.</dd>
+        <dt>Embedding</dt><dd>Darstellung eines Tokens oder Textes als Zahlenvektor, in dem Bedeutungsähnlichkeit zu räumlicher Nähe wird.</dd>
+        <dt>Feinabstimmung</dt><dd>Weitertrainieren eines vortrainierten Modells für einen bestimmten Zweck (Fine-Tuning).</dd>
+        <dt>GPU</dt><dd>Grafikprozessor, der viele Rechnungen parallel ausführt. Das Arbeitstier des Deep Learning.</dd>
+        <dt>Halluzination</dt><dd>Überzeugend formulierte, aber falsche oder erfundene Ausgabe eines Modells.</dd>
+        <dt>Inferenz</dt><dd>Die Nutzung eines fertig trainierten Modells, also das Erzeugen von Antworten.</dd>
+        <dt>Kontextfenster</dt><dd>Die maximale Menge an Tokens, die ein Modell auf einmal berücksichtigen kann.</dd>
+        <dt>LLM</dt><dd>Large Language Model, großes Sprachmodell, das Text Token für Token erzeugt.</dd>
+        <dt>Overfitting</dt><dd>Ein Modell hat Trainingsdaten auswendig gelernt und verallgemeinert schlecht.</dd>
+        <dt>Parameter</dt><dd>Die gelernten Zahlen eines Modells, vor allem Gewichte und Biases.</dd>
+        <dt>Prompt</dt><dd>Die Eingabe oder Anweisung an ein KI-Modell.</dd>
+        <dt>RAG</dt><dd>Retrieval-Augmented Generation: passende Dokumente suchen und dem Modell als Kontext mitgeben.</dd>
+        <dt>RLHF</dt><dd>Reinforcement Learning from Human Feedback: Training mit menschlichen Bewertungen von Antworten.</dd>
+        <dt>Temperatur</dt><dd>Einstellung, wie zufällig das nächste Token ausgewählt wird.</dd>
+        <dt>Token</dt><dd>Die kleinste Texteinheit, mit der ein Sprachmodell arbeitet, meist ein Wortteil.</dd>
+        <dt>Transformer</dt><dd>Netzarchitektur aus dem Jahr 2017, die auf Attention basiert. Grundlage heutiger Sprachmodelle.</dd>
+      </dl>
+      <h3>Teste dein Wissen</h3>
+      <div class="quiz" id="quiz"></div>
+      <p class="stat" id="quizScore"></p>
+      <h3>Weiterlernen</h3>
+      <ul>
+        <li><a href="https://www.elementsofai.de/" rel="noopener">Elements of AI</a>: kostenloser Einsteigerkurs auf Deutsch</li>
+        <li><a href="https://www.3blue1brown.com/topics/neural-networks" rel="noopener">3Blue1Brown: Neural Networks</a>: anschauliche Videoreihe zu neuronalen Netzen und Transformern (Englisch)</li>
+        <li><a href="https://arxiv.org/abs/1706.03762" rel="noopener">Attention Is All You Need (2017)</a>: das Original-Paper zum Transformer</li>
+        <li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj" rel="noopener">Verordnung (EU) 2024/1689</a>: der offizielle Text des EU AI Act</li>
+      </ul>
+    </section>
+  </main>
+</div>
+<footer class="end gut">Die Labore nutzen vereinfachte Modelle und Beispielwerte, um Prinzipien zu zeigen. Sie berechnen keine echten KI-Modelle.</footer>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const css = () => getComputedStyle(document.documentElement);
+const col = k => css().getPropertyValue('--' + k).trim();
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nf = (v, d = 2) => v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+function prep(cv, hAttr) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = hAttr || +cv.getAttribute('height') || cv.clientHeight;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); if (hAttr === undefined) cv.style.height = h + 'px';
+  const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h };
+}
+
+/* ---------- hero: a small network with travelling signals ---------- */
+const hero = $('#heroNet');
+let nodes = [], links = [], pulses = [];
+function buildNet() {
+  const w = hero.clientWidth, h = hero.clientHeight, layers = w > 700 ? [4, 6, 6, 3] : [3, 4, 3];
+  const x0 = w > 700 ? Math.max(w * 0.66, 780) : w * 0.15, x1 = w - 40;
+  nodes = []; links = [];
+  layers.forEach((n, li) => { for (let k = 0; k < n; k++) nodes.push({ li, x: x0 + (x1 - x0) * li / (layers.length - 1), y: h * 0.15 + (h * 0.7) * (k + 0.5) / n, a: 0 }); });
+  for (const a of nodes) for (const b of nodes) if (b.li === a.li + 1) links.push({ a, b });
+}
+function drawHero(dt) {
+  const { x, w, h } = prep(hero, hero.clientHeight);
+  const acc = col('accent'), sig = col('signal'), line = col('line');
+  x.lineWidth = 1;
+  for (const l of links) { x.strokeStyle = line; x.globalAlpha = 0.8; x.beginPath(); x.moveTo(l.a.x, l.a.y); x.lineTo(l.b.x, l.b.y); x.stroke(); }
+  x.globalAlpha = 1;
+  if (!reduce && Math.random() < dt * 5) { const starts = links.filter(l => l.a.li === 0); pulses.push({ l: starts[Math.floor(Math.random() * starts.length)], t: 0 }); }
+  for (let i = pulses.length - 1; i >= 0; i--) {
+    const p = pulses[i]; p.t += dt * 1.6;
+    if (p.t >= 1) { p.l.b.a = 1; const next = links.filter(l => l.a === p.l.b); pulses.splice(i, 1); if (next.length && Math.random() < 0.8) pulses.push({ l: next[Math.floor(Math.random() * next.length)], t: 0 }); continue; }
+    const px = p.l.a.x + (p.l.b.x - p.l.a.x) * p.t, py = p.l.a.y + (p.l.b.y - p.l.a.y) * p.t;
+    x.fillStyle = sig; x.beginPath(); x.arc(px, py, 2.6, 0, 7); x.fill();
+  }
+  for (const n of nodes) { n.a = Math.max(0, n.a - dt * 1.5); x.fillStyle = col('paper'); x.strokeStyle = acc; x.lineWidth = 1.5; x.beginPath(); x.arc(n.x, n.y, 7, 0, 7); x.fill(); x.stroke(); if (n.a > 0) { x.globalAlpha = n.a; x.fillStyle = acc; x.beginPath(); x.arc(n.x, n.y, 7, 0, 7); x.fill(); x.globalAlpha = 1; } }
+}
+
+/* ---------- lab 1: neuron ---------- */
+const sig = z => 1 / (1 + Math.exp(-z));
+function neuron() {
+  const v = id => +$('#' + id).value;
+  const x1 = v('nx1'), x2 = v('nx2'), w1 = v('nw1'), w2 = v('nw2'), b = v('nb'), z = x1 * w1 + x2 * w2 + b, out = sig(z);
+  for (const id of ['nx1', 'nx2', 'nw1', 'nw2', 'nb']) $('#o' + id).textContent = nf(v(id));
+  const cv = $('#cNeuron'), { x, w, h } = prep(cv), acc = col('accent'), ink = col('ink'), soft = col('soft'), bad = col('bad');
+  const inX = 40, nX = w * 0.55, oX = w - 40, ys = [h * 0.3, h * 0.7], cy = h / 2;
+  [[x1, w1], [x2, w2]].forEach(([xi, wi], k) => {
+    x.strokeStyle = wi >= 0 ? acc : bad; x.lineWidth = 1 + Math.abs(wi) * 1.6; x.beginPath(); x.moveTo(inX, ys[k]); x.lineTo(nX, cy); x.stroke();
+    x.fillStyle = col('paper'); x.strokeStyle = ink; x.lineWidth = 1.5; x.beginPath(); x.arc(inX, ys[k], 16, 0, 7); x.fill(); x.stroke();
+    x.fillStyle = ink; x.font = '12px JetBrains Mono, monospace'; x.textAlign = 'center'; x.fillText(nf(xi, 1), inX, ys[k] + 4);
+    x.fillStyle = soft; x.fillText('w=' + nf(wi, 1), (inX + nX) / 2, (ys[k] + cy) / 2 - 8);
+  });
+  x.strokeStyle = acc; x.lineWidth = 2 + out * 6; x.beginPath(); x.moveTo(nX, cy); x.lineTo(oX, cy); x.stroke();
+  x.fillStyle = col('paper'); x.strokeStyle = acc; x.lineWidth = 2; x.beginPath(); x.arc(nX, cy, 30, 0, 7); x.fill(); x.stroke();
+  x.globalAlpha = out; x.fillStyle = acc; x.beginPath(); x.arc(nX, cy, 30, 0, 7); x.fill(); x.globalAlpha = 1;
+  x.fillStyle = out > 0.55 ? col('paper') : ink; x.font = '600 13px Sora, sans-serif'; x.fillText('Σ', nX, cy + 5);
+  x.fillStyle = ink; x.font = '600 18px JetBrains Mono, monospace'; x.textAlign = 'right'; x.fillText(nf(out), oX, cy - 14);
+  x.font = '12px JetBrains Mono, monospace'; x.fillStyle = soft; x.fillText('Ausgabe', oX, cy + 24);
+  $('#neuronTxt').innerHTML = `Rechnung: ${nf(x1)} × ${nf(w1)} + ${nf(x2)} × ${nf(w2)} + (${nf(b)}) = <b>${nf(z)}</b>. Nach der Sigmoid-Aktivierung ergibt das <b>${nf(out)}</b>, das Neuron ist ${out > 0.75 ? 'stark aktiv' : out > 0.4 ? 'mittel aktiv' : 'kaum aktiv'}. Blaue Linien sind positive, rote negative Gewichte.`;
+}
+['nx1', 'nx2', 'nw1', 'nw2', 'nb'].forEach(id => $('#' + id).addEventListener('input', neuron));
+
+/* ---------- lab 2: gradient descent on loss(w) = (w-2)^2 + 0.5 ---------- */
+const loss = w => (w - 2) ** 2 + 0.5, grad = w => 2 * (w - 2);
+let gd = { w: -2.5, trail: [-2.5], steps: 0 };
+function drawGd() {
+  const lr = +$('#lr').value; $('#olr').textContent = nf(lr);
+  const cv = $('#cGd'), { x, w, h } = prep(cv), pad = 26, X = v => pad + (v + 4) / 10 * (w - 2 * pad), Y = v => h - pad - v / 37 * (h - 2 * pad);
+  x.strokeStyle = col('line'); x.beginPath(); x.moveTo(pad, h - pad); x.lineTo(w - pad, h - pad); x.stroke();
+  x.fillStyle = col('soft'); x.font = '11px JetBrains Mono, monospace'; x.textAlign = 'center'; x.fillText('Gewicht', w / 2, h - 6); x.save(); x.translate(10, h / 2); x.rotate(-Math.PI / 2); x.fillText('Fehler', 0, 0); x.restore();
+  x.strokeStyle = col('accent'); x.lineWidth = 2; x.beginPath(); for (let v = -4; v <= 6; v += 0.05) { const px = X(v), py = Y(loss(v)); v === -4 ? x.moveTo(px, py) : x.lineTo(px, py); } x.stroke();
+  x.strokeStyle = col('signal'); x.lineWidth = 1.2; x.setLineDash([3, 3]); x.beginPath(); gd.trail.forEach((v, k) => { const px = X(clamp(v)), py = Y(Math.min(36, loss(v))); k ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke(); x.setLineDash([]);
+  x.fillStyle = col('signal'); x.beginPath(); x.arc(X(clamp(gd.w)), Y(Math.min(36, loss(gd.w))), 7, 0, 7); x.fill();
+  x.fillStyle = col('good'); x.beginPath(); x.arc(X(2), Y(0.5), 4, 0, 7); x.fill();
+  const diverged = Math.abs(gd.w) > 50;
+  $('#gdStat').textContent = `Schritte: ${gd.steps} · Gewicht: ${diverged ? 'ausgerissen' : nf(gd.w)} · Fehler: ${diverged ? 'riesig' : nf(loss(gd.w))}${diverged || (gd.steps > 5 && loss(gd.w) > loss(gd.trail[0])) ? ' · Lernrate zu groß, das Verfahren springt immer weiter weg' : loss(gd.w) < 0.51 ? ' · Minimum gefunden' : ''}`;
+}
+const clamp = v => Math.max(-4, Math.min(6, v));
+function gdStep() { const lr = +$('#lr').value; if (Math.abs(gd.w) > 1e6) return; gd.w -= lr * grad(gd.w); gd.trail.push(gd.w); gd.steps++; drawGd(); }
+$('#gdStep').onclick = gdStep;
+$('#gdRun').onclick = () => { let n = 0; const run = () => { gdStep(); if (++n < 20) setTimeout(run, reduce ? 0 : 90); }; run(); };
+$('#gdReset').onclick = () => { gd = { w: -2.5, trail: [-2.5], steps: 0 }; drawGd(); };
+$('#lr').addEventListener('input', drawGd);
+
+/* ---------- lab 3: tokenizer (simplified) ---------- */
+const COMMON = new Set('der die das und ist ein eine ich du er sie es wir ihr in im mit von zu auf für nicht sehr den dem des an am als auch wie so wort langes the and is a of to in it that'.split(' '));
+function tokenize(s) {
+  const out = [];
+  for (const part of s.match(/\s*[\p{L}\p{N}]+|\s*[^\s\p{L}\p{N}]/gu) || []) {
+    const lead = part.match(/^\s*/)[0], word = part.slice(lead.length);
+    if (COMMON.has(word.toLowerCase()) || word.length <= 5 || !/\p{L}/u.test(word)) { out.push(lead + word); continue; }
+    let rest = word, first = true;
+    while (rest.length) { const n = rest.length > 7 ? 4 + (rest.charCodeAt(0) % 3) : rest.length; out.push((first ? lead : '') + rest.slice(0, n)); rest = rest.slice(n); first = false; }
+  }
+  return out;
+}
+const TOKCOL = ['rgba(47,85,230,.16)', 'rgba(217,122,6,.18)', 'rgba(17,134,90,.16)', 'rgba(196,61,75,.15)', 'rgba(120,80,200,.16)'];
+function tok() {
+  const t = tokenize($('#tokIn').value);
+  $('#tokOut').innerHTML = ''; t.forEach((s, i) => { const sp = document.createElement('span'); sp.textContent = s.replace(/ /g, '·'); sp.style.background = TOKCOL[i % TOKCOL.length]; $('#tokOut').appendChild(sp); });
+  const words = ($('#tokIn').value.match(/[\p{L}\p{N}]+/gu) || []).length;
+  $('#tokStat').textContent = `${t.length} Tokens für ${words} Wörter · der Punkt „·“ steht für ein Leerzeichen, das zum Token gehört`;
+}
+$('#tokIn').addEventListener('input', tok);
+
+/* ---------- lab 4: attention (illustrative) ---------- */
+const WORDS = ['Die', 'Katze', 'saß', 'auf', 'der', 'Matte,', 'weil', 'sie', 'müde', 'war.'];
+const ATT = {
+  7: [[1, .62], [5, .14], [0, .06], [8, .08], [9, .04]], 8: [[1, .38], [7, .34], [9, .16]], 2: [[1, .46], [5, .22], [3, .14]],
+  5: [[4, .4], [3, .3], [2, .16]], 1: [[0, .42], [2, .26], [7, .18]], 9: [[8, .44], [7, .3]], 6: [[7, .3], [2, .26], [8, .2]], 3: [[5, .46], [2, .3]], 4: [[5, .62], [3, .18]], 0: [[1, .7]]
+};
+const ATTTXT = { 7: '„sie“ achtet vor allem auf „Katze“. So löst das Modell auf, worauf sich das Pronomen bezieht.', 8: '„müde“ verbindet sich mit „Katze“ und „sie“: Wer ist müde?', 2: '„saß“ schaut auf das Subjekt „Katze“ und den Ort „Matte“.', 5: '„Matte“ achtet auf „der“ und „auf“, also auf seine grammatische Umgebung.', 1: '„Katze“ achtet auf den Artikel und auf ihre Handlung „saß“.' };
+function att(i) {
+  const map = Object.fromEntries((ATT[i] || []).map(([k, v]) => [k, v]));
+  document.querySelectorAll('#attSent button').forEach((b, k) => { const v = map[k] || 0; b.classList.toggle('focus', k === i); b.style.background = k === i ? 'var(--bg)' : `rgba(217,122,6,${v * 1.2})`; b.title = k === i ? '' : 'Aufmerksamkeit ' + Math.round(v * 100) + ' %'; });
+  $('#attTxt').textContent = ATTTXT[i] || `„${WORDS[i].replace(/[.,]/g, '')}“ verteilt seine Aufmerksamkeit auf die eingefärbten Wörter. In echten Modellen gibt es viele solcher Muster gleichzeitig.`;
+}
+$('#attSent').innerHTML = WORDS.map((w, i) => `<button type="button" data-i="${i}">${w}</button>`).join('');
+$('#attSent').addEventListener('click', e => { const b = e.target.closest('button'); if (b) att(+b.dataset.i); });
+
+/* ---------- lab 5: next word + temperature (illustrative logits) ---------- */
+const NEXT = [['Park', 3.2], ['Wald', 2.7], ['Garten', 1.6], ['Urlaub', 0.6], ['Supermarkt', -0.3], ['Mond', -2.4]];
+function probs(T) { const e = NEXT.map(([, l]) => Math.exp(l / T)), s = e.reduce((a, b) => a + b, 0); return e.map(v => v / s); }
+function next() {
+  const T = +$('#temp').value; $('#otemp').textContent = nf(T); const p = probs(T), mx = Math.max(...p);
+  $('#nextBars').innerHTML = NEXT.map(([w], i) => `<div class="bar ${p[i] === mx ? 'top' : ''}"><span>${w}</span><i style="width:${(p[i] * 100).toFixed(1)}%"></i><em>${nf(p[i] * 100, 1)} %</em></div>`).join('');
+}
+$('#temp').addEventListener('input', next);
+$('#sampleBtn').onclick = () => { const p = probs(+$('#temp').value); let r = Math.random(), i = 0; while (i < p.length - 1 && (r -= p[i]) > 0) i++; $('#sampleOut').textContent = '… in den ' + NEXT[i][0] + (NEXT[i][0] === 'Mond' ? ' (bei hoher Temperatur passiert so etwas)' : ''); };
+
+/* ---------- lab 6: denoising ---------- */
+const N = 48, target = new Float32Array(N * N), noise = new Float32Array(N * N);
+for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+  const dx = i - N / 2, dy = j - N / 2, r = Math.hypot(dx, dy);
+  let v = 0.12 + j / N * 0.15; if (r < 14) v = 0.95 - r / 40; if (Math.abs(dy - 16) < 3) v = 0.35; if (r < 14 && dy > 6 && dy < 9 && Math.abs(dx) < 7) v = 0.2; if (r < 14 && Math.abs(dy + 4) < 2.5 && (Math.abs(dx + 5) < 2 || Math.abs(dx - 5) < 2)) v = 0.15;
+  target[i + j * N] = v; noise[i + j * N] = Math.random();
+}
+function diff() {
+  const s = +$('#dstep').value; $('#odstep').textContent = s + ' von 20';
+  const cv = $('#cDiff'), { x, w, h } = prep(cv), frames = 5, gap = 10, size = Math.min(h - 20, (w - gap * (frames - 1)) / frames);
+  const acc = col('accent');
+  for (let f = 0; f < frames; f++) {
+    const step = Math.round(s * f / (frames - 1)), k = step / 20, img = x.createImageData(N, N);
+    for (let p = 0; p < N * N; p++) { const v = target[p] * k + noise[p] * (1 - k), c = Math.round(v * 255); img.data[p * 4] = c * 0.75; img.data[p * 4 + 1] = c * 0.82; img.data[p * 4 + 2] = Math.min(255, c * 1.05 + 20); img.data[p * 4 + 3] = 255; }
+    const off = document.createElement('canvas'); off.width = off.height = N; off.getContext('2d').putImageData(img, 0, 0);
+    x.imageSmoothingEnabled = false; const px = f * (size + gap); x.drawImage(off, px, 0, size, size);
+    x.fillStyle = col('soft'); x.font = '11px JetBrains Mono, monospace'; x.textAlign = 'center'; x.fillText('Schritt ' + step, px + size / 2, size + 14);
+  }
+}
+$('#dstep').addEventListener('input', diff);
+
+/* ---------- quiz ---------- */
+const QUIZ = [
+  ['Was macht ein großes Sprachmodell im Kern?', ['Es durchsucht eine Datenbank nach fertigen Antworten', 'Es sagt das wahrscheinlichste nächste Token vorher', 'Es versteht Sprache wie ein Mensch mit Bewusstsein'], 1, 'Ein LLM erzeugt Text Token für Token, indem es das nächste Stück vorhersagt.'],
+  ['Wofür steht Overfitting?', ['Das Modell ist zu groß für den Computer', 'Das Modell hat die Trainingsdaten auswendig gelernt und versagt bei Neuem', 'Das Modell wurde zu kurz trainiert'], 1, 'Wie beim Auswendiglernen alter Klausuren: perfekt im Bekannten, schwach im Unbekannten.'],
+  ['Welche Erfindung von 2017 ist die Grundlage heutiger Sprachmodelle?', ['Der Transformer', 'Das Perzeptron', 'Deep Blue'], 0, 'Das Paper „Attention Is All You Need“ stellte den Transformer vor.'],
+  ['Was bewirkt eine hohe Temperatur?', ['Schnellere Antworten', 'Zufälligere, kreativere, aber fehleranfälligere Antworten', 'Genauere Fakten'], 1, 'Hohe Temperatur macht seltene Tokens wahrscheinlicher.'],
+  ['Warum erfinden Chatbots manchmal Quellen?', ['Weil sie lügen wollen', 'Weil sie plausiblen Text erzeugen statt Fakten zu prüfen', 'Weil das Internet voller falscher Links ist'], 1, 'Halluzinationen entstehen, weil das Modell Wahrscheinlichkeit optimiert, nicht Wahrheit.'],
+  ['Lernt ein Chatbot während deines Gesprächs dauerhaft dazu?', ['Ja, nach jeder Nachricht', 'Nein, seine Gewichte ändern sich bei der Inferenz nicht', 'Nur wenn man „Merke dir das“ schreibt'], 1, 'Beim Antworten bleiben die Gewichte fest. Manche Apps speichern aber Notizen und geben sie dem Modell später wieder mit.']
+];
+let score = 0, answered = 0;
+$('#quiz').innerHTML = QUIZ.map(([q, opts], i) => `<div class="q" data-q="${i}"><p>${i + 1}. ${q}</p><div class="opts">${opts.map((o, k) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div><div class="why" hidden></div></div>`).join('');
+$('#quiz').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const qd = b.closest('.q'); if (qd.dataset.done) return;
+  const i = +qd.dataset.q, k = +b.dataset.k, right = QUIZ[i][2]; qd.dataset.done = 1; answered++;
+  qd.querySelectorAll('button')[right].classList.add('right'); if (k !== right) b.classList.add('wrong'); else score++;
+  const why = qd.querySelector('.why'); why.hidden = false; why.textContent = (k === right ? 'Richtig. ' : 'Nicht ganz. ') + QUIZ[i][3];
+  $('#quizScore').textContent = `${score} von ${answered} richtig` + (answered === QUIZ.length ? (score === QUIZ.length ? ' · Perfekt, du hast das Handbuch verstanden.' : ' · Schau dir die Kapitel zu den falschen Antworten noch einmal an.') : '');
+});
+
+/* ---------- toc highlight + progress ---------- */
+const links2 = [...document.querySelectorAll('#toc a')], secs = links2.map(a => document.querySelector(a.getAttribute('href')));
+function onScroll() {
+  const max = document.documentElement.scrollHeight - innerHeight; $('#progress').style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  let cur = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * 0.35) cur = i; });
+  links2.forEach((a, i) => a.classList.toggle('on', i === cur));
+}
+addEventListener('scroll', onScroll, { passive: true });
+
+/* ---------- boot ---------- */
+function redrawAll() { buildNet(); neuron(); drawGd(); diff(); }
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(redrawAll, 120); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+redrawAll(); tok(); att(7); next(); onScroll();
+let last = performance.now();
+function loop(t) { const dt = Math.min(0.05, (t - last) / 1000); last = t; drawHero(dt); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+})();
+</script>
