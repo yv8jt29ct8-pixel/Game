@@ -1,0 +1,710 @@
+<title>Bot-Labor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: control sidebar (data, strategy, risk) beside a results column that switches between backtest, robustness, paper-money replay and code. One dark trading-desk look by choice. */
+:root {
+  --bg: #0f1419;
+  --panel: #161d25;
+  --panel-2: #1c2530;
+  --line: #273342;
+  --ink: #e6ecf2;
+  --mute: #8a99a9;
+  --accent: #f2b33d;
+  --bh: #7aa2ff;
+  --up: #3ecf8e;
+  --down: #f0616d;
+  --display: "Space Grotesk", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.5; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 40px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+button, input, select { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 14px; }
+.top h1 { font-size: 26px; display: flex; align-items: center; gap: 10px; }
+.top h1 i { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); display: grid; place-items: center; font-style: normal; color: var(--bg); font-size: 15px; font-weight: 700; }
+.top p { margin: 0; color: var(--mute); }
+.badge { margin-left: auto; font-size: 12px; color: var(--accent); border: 1px solid rgba(242, 179, 61, .4); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
+.tab { background: none; border: 0; padding: 10px 14px; color: var(--mute); font-weight: 600; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+.tab.on { color: var(--ink); border-bottom-color: var(--accent); }
+.grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
+aside { display: flex; flex-direction: column; gap: 12px; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.box h2 { font-size: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.box h2 small { font-family: var(--body); font-weight: 400; font-size: 12px; color: var(--mute); }
+.field { display: grid; gap: 4px; margin-bottom: 10px; }
+.field:last-child { margin-bottom: 0; }
+.field label { font-size: 12px; color: var(--mute); }
+.field input, .field select { width: 100%; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; cursor: pointer; font-weight: 600; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #1a1406; }
+.btn.small { padding: 5px 9px; font-size: 12px; }
+.note { font-size: 12px; color: var(--mute); margin: 6px 0 0; }
+.desc { font-size: 12.5px; color: var(--mute); margin: 0 0 10px; }
+details summary { cursor: pointer; font-weight: 600; font-family: var(--display); }
+dl { margin: 10px 0 0; display: grid; gap: 8px; font-size: 12.5px; }
+dt { font-weight: 600; } dd { margin: 0; color: var(--mute); }
+.results { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); }
+.verdict b { font-family: var(--display); font-size: 20px; }
+.chip { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.chip.good { background: rgba(62, 207, 142, .14); color: var(--up); }
+.chip.bad { background: rgba(240, 97, 109, .14); color: var(--down); }
+.chip.sim { background: rgba(122, 162, 255, .14); color: var(--bh); }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.metric { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+.metric span { display: block; font-size: 11.5px; color: var(--mute); }
+.metric b { display: block; font-family: var(--mono); font-size: 19px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.metric small { font-size: 11.5px; color: var(--mute); font-family: var(--mono); }
+.up { color: var(--up); } .down { color: var(--down); }
+.chart { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.chart header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; margin-bottom: 6px; }
+.chart h3 { font-size: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--mute); }
+.legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+canvas { display: block; width: 100%; }
+.tbl-wrap { overflow-x: auto; max-height: 320px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th { text-align: left; color: var(--mute); font-weight: 500; padding: 6px 8px; position: sticky; top: 0; background: var(--panel); border-bottom: 1px solid var(--line); }
+td { padding: 6px 8px; border-bottom: 1px solid rgba(39, 51, 66, .6); font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td:not(:first-child), th:not(:first-child) { text-align: right; }
+.opt-out { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.callout { border-left: 3px solid var(--accent); padding: 8px 12px; background: var(--panel-2); border-radius: 0 6px 6px 0; font-size: 13px; }
+.wallet { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.controls select { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; }
+.log { font-family: var(--mono); font-size: 12.5px; max-height: 240px; overflow-y: auto; display: flex; flex-direction: column-reverse; gap: 2px; }
+.log div { padding: 3px 0; border-bottom: 1px solid rgba(39, 51, 66, .5); }
+.progress { height: 4px; background: var(--panel-2); border-radius: 2px; overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--accent); width: 0; }
+pre { margin: 0; background: #0b0f13; border: 1px solid var(--line); border-radius: 8px; padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.55; max-height: 520px; }
+ol.steps { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--mute); }
+ol.steps code, p code { font-family: var(--mono); color: var(--ink); background: var(--panel-2); padding: 1px 5px; border-radius: 4px; }
+@media (max-width: 900px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .metrics, .wallet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .opt-out { grid-template-columns: minmax(0, 1fr); }
+  .badge { margin-left: 0; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1><i>₿</i>Bot-Labor</h1>
+    <p>Krypto-Strategien testen, mit Spielgeld und ehrlichen Zahlen.</p>
+    <span class="badge">Lernwerkzeug · keine Anlageberatung</span>
+  </header>
+
+  <nav class="tabs" aria-label="Ansicht">
+    <button class="tab on" data-view="bt">Backtest</button>
+    <button class="tab" data-view="rob">Robustheit</button>
+    <button class="tab" data-view="live">Spielgeld-Replay</button>
+    <button class="tab" data-view="code">Python-Bot</button>
+  </nav>
+
+  <div class="grid">
+    <aside>
+      <section class="box">
+        <h2>Daten <small id="dataInfo"></small></h2>
+        <div class="field">
+          <label for="dataSrc">Kursdaten</label>
+          <select id="dataSrc"><option value="sim">Simuliert (Bitcoin-ähnlich)</option><option value="csv">Eigene CSV-Datei</option></select>
+        </div>
+        <div id="simBox" class="row2">
+          <div class="field"><label for="seed">Zufalls-Nummer</label><input id="seed" type="number" min="1" step="1"></div>
+          <div class="field"><label>&nbsp;</label><button class="btn" id="newSim" type="button">Neuer Markt</button></div>
+        </div>
+        <div id="csvBox" hidden>
+          <div class="field"><label for="csvFile">Tageskerzen als CSV</label><input id="csvFile" type="file" accept=".csv,text/csv,text/plain"></div>
+          <p class="note">Spalten mit Datum und Schlusskurs reichen, Open/High/Low sind optional. Funktioniert z. B. mit Exporten von Yahoo Finance (BTC-USD), CoinGecko oder Binance.</p>
+        </div>
+        <p class="note" id="dataMsg"></p>
+      </section>
+
+      <section class="box">
+        <h2>Strategie</h2>
+        <div class="field"><label for="strat">Bot-Logik</label><select id="strat"></select></div>
+        <p class="desc" id="stratDesc"></p>
+        <div id="params"></div>
+      </section>
+
+      <section class="box">
+        <h2>Spielgeld &amp; Risiko</h2>
+        <div class="row2">
+          <div class="field"><label for="capital">Startkapital (USDT)</label><input id="capital" type="number" min="100" step="100"></div>
+          <div class="field"><label for="size">Einsatz pro Trade (%)</label><input id="size" type="number" min="1" max="100" step="1"></div>
+          <div class="field"><label for="fee">Gebühr pro Order (%)</label><input id="fee" type="number" min="0" max="2" step="0.01"></div>
+          <div class="field"><label for="slip">Slippage (%)</label><input id="slip" type="number" min="0" max="2" step="0.01"></div>
+          <div class="field"><label for="sl">Stop-Loss (%, 0 = aus)</label><input id="sl" type="number" min="0" max="90" step="0.5"></div>
+          <div class="field"><label for="tp">Take-Profit (%, 0 = aus)</label><input id="tp" type="number" min="0" max="500" step="1"></div>
+        </div>
+        <p class="note">Nur Long (kaufen und verkaufen), kein Hebel, keine Leerverkäufe. Signale gelten zum Tagesschluss, gehandelt wird zum nächsten Eröffnungskurs.</p>
+      </section>
+
+      <section class="box">
+        <details>
+          <summary>Begriffe kurz erklärt</summary>
+          <dl>
+            <dt>Buy &amp; Hold</dt><dd>Einmal kaufen und liegen lassen. Die Messlatte, die ein Bot schlagen muss.</dd>
+            <dt>Max. Drawdown</dt><dd>Der größte Absturz vom bisherigen Höchststand. Zeigt, wie schmerzhaft eine Strategie werden kann.</dd>
+            <dt>Sharpe-Ratio</dt><dd>Rendite im Verhältnis zur Schwankung. Über 1 gilt als gut, unter 0 als schlecht.</dd>
+            <dt>Slippage</dt><dd>Der Unterschied zwischen erwartetem und tatsächlichem Ausführungspreis.</dd>
+            <dt>Overfitting</dt><dd>Parameter, die perfekt auf alte Daten passen, aber in neuen Daten versagen.</dd>
+          </dl>
+        </details>
+      </section>
+    </aside>
+
+    <div class="results">
+      <!-- Backtest -->
+      <section id="v-bt" class="results">
+        <div class="verdict" id="verdict"></div>
+        <div class="metrics" id="metrics"></div>
+        <div class="chart">
+          <header><h3>Kurs und Trades</h3><div class="legend"><span><i style="background:var(--ink)"></i>Schlusskurs</span><span class="up">▲ Kauf</span><span class="down">▼ Verkauf</span></div></header>
+          <canvas id="cPrice" height="260"></canvas>
+        </div>
+        <div class="chart">
+          <header><h3>Kontowert</h3><div class="legend"><span><i style="background:var(--accent)"></i>Bot</span><span><i style="background:var(--bh)"></i>Buy &amp; Hold</span><span><i style="background:var(--down)"></i>Drawdown Bot</span></div></header>
+          <canvas id="cEquity" height="260"></canvas>
+        </div>
+        <div class="chart">
+          <header><h3>Parameter-Suche mit Testzeitraum</h3><button class="btn small" id="optBtn" type="button">Beste Parameter suchen</button></header>
+          <p class="desc">Sucht die besten Einstellungen auf den ersten 70 % der Daten (Training) und prüft sie dann auf den letzten 30 %, die der Bot nie gesehen hat (Test). So erkennst du Overfitting.</p>
+          <div id="optOut"></div>
+        </div>
+        <div class="chart">
+          <header><h3>Trades</h3><span class="note" id="tradeCount"></span></header>
+          <div class="tbl-wrap"><table><thead><tr><th>Kauf</th><th>Verkauf</th><th>Einstieg</th><th>Ausstieg</th><th>Ergebnis</th><th>Grund</th></tr></thead><tbody id="trades"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- Robustness -->
+      <section id="v-rob" class="results" hidden>
+        <div class="chart">
+          <header><h3>Wie oft schlägt der Bot Buy &amp; Hold?</h3><button class="btn small primary" id="robBtn" type="button">30 neue Märkte testen</button></header>
+          <p class="desc">Ein guter Backtest auf einem einzigen Kursverlauf kann Glück sein. Hier läuft dieselbe Strategie mit denselben Einstellungen auf 30 frisch simulierten Märkten.</p>
+          <div class="progress"><i id="robProg"></i></div>
+          <canvas id="cRob" height="300"></canvas>
+          <div class="legend" style="margin-top:6px"><span><i style="background:var(--accent)"></i>Bot-Rendite</span><span><i style="background:var(--bh)"></i>Buy &amp; Hold</span></div>
+        </div>
+        <div class="callout" id="robOut">Starte den Test, um die Verteilung zu sehen.</div>
+      </section>
+
+      <!-- Replay -->
+      <section id="v-live" class="results" hidden>
+        <div class="chart">
+          <header><h3>Spielgeld-Replay</h3>
+            <div class="controls">
+              <button class="btn small primary" id="playBtn" type="button">Start</button>
+              <button class="btn small" id="resetBtn" type="button">Zurücksetzen</button>
+              <select id="speed" aria-label="Tempo"><option value="3">3 Tage/s</option><option value="10" selected>10 Tage/s</option><option value="40">40 Tage/s</option></select>
+            </div>
+          </header>
+          <p class="desc">Der Bot handelt Tag für Tag mit deinem Spielgeld, als würde er live laufen. Er sieht dabei nur die Kurse bis zum aktuellen Tag.</p>
+          <div class="wallet" id="wallet"></div>
+          <canvas id="cLive" height="240" style="margin-top:10px"></canvas>
+        </div>
+        <div class="chart"><header><h3>Order-Protokoll</h3><span class="note num" id="liveDate"></span></header><div class="log" id="log"></div></div>
+      </section>
+
+      <!-- Code -->
+      <section id="v-code" class="results" hidden>
+        <div class="chart">
+          <header><h3>Dein Bot als Python-Programm</h3><button class="btn small" id="copyBtn" type="button">Code kopieren</button></header>
+          <p class="desc">Diese Version holt echte Bitcoin-Tageskurse von einer öffentlichen Börsen-Schnittstelle und handelt mit Spielgeld. Es wird kein Konto und kein API-Schlüssel gebraucht, und es fließt kein echtes Geld.</p>
+          <pre id="code"></pre>
+        </div>
+        <div class="chart">
+          <h3 style="margin-bottom:8px">So startest du ihn auf deinem Computer</h3>
+          <ol class="steps">
+            <li>Python 3 installieren (python.org).</li>
+            <li>Im Terminal: <code>pip install ccxt</code></li>
+            <li>Code oben in eine Datei <code>bot.py</code> einfügen und speichern.</li>
+            <li>Starten mit <code>python bot.py</code>. Der Bot prüft einmal pro Stunde, ob eine neue Tageskerze da ist.</li>
+          </ol>
+          <p class="note">Echtes Geld nur nach wochenlangem Testen mit Spielgeld, und nur Beträge, deren Verlust du verkraften kannst.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const store = { get(k, d) { try { const v = localStorage.getItem('botlabor-' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('botlabor-' + k, JSON.stringify(v)); } catch (e) {} } };
+
+/* ---------------- formatting ---------------- */
+const nf0 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
+const nf2 = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const usd = v => nf0.format(v) + ' $';
+const pct = (v, sign = true) => (sign && v > 0 ? '+' : '') + nf2.format(v * 100) + ' %';
+const date = t => new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+const cls = v => (v > 0 ? 'up' : v < 0 ? 'down' : '');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------------- data ---------------- */
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(r) { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+// Regime model: sideways / bull / bear phases with occasional crash days. Shape only, not real prices.
+function simulate(seed, n = 1461) {
+  const r = mulberry32(seed), bars = [];
+  const R = [{ mu: 0.0004, sig: 0.022 }, { mu: 0.003, sig: 0.03 }, { mu: -0.0018, sig: 0.034 }];
+  const T = [[0.985, 0.009, 0.006], [0.013, 0.982, 0.005], [0.013, 0.004, 0.983]];
+  let p = 20000 + r() * 30000, reg = Math.floor(r() * 3);
+  const start = Date.UTC(2022, 0, 1);
+  for (let i = 0; i < n; i++) {
+    const x = r(), row = T[reg]; reg = x < row[0] ? 0 : x < row[0] + row[1] ? 1 : 2;
+    let ret = R[reg].mu + R[reg].sig * gauss(r);
+    if (r() < 0.002) ret -= 0.07 + r() * 0.1;
+    const o = p, c = p * Math.exp(ret);
+    bars.push({ t: start + i * 864e5, o, h: Math.max(o, c) * (1 + Math.abs(gauss(r)) * 0.012), l: Math.min(o, c) * (1 - Math.abs(gauss(r)) * 0.012), c });
+    p = c;
+  }
+  return bars;
+}
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 30) throw new Error('Die Datei hat zu wenige Zeilen. Es braucht mindestens 60 Tageskerzen.');
+  const delim = (lines[0].match(/;/g) || []).length > (lines[0].match(/,/g) || []).length ? ';' : ',';
+  const split = l => l.split(delim).map(s => s.trim().replace(/^"|"$/g, ''));
+  let head = split(lines[0]).map(h => h.toLowerCase()), rows = lines.slice(1).map(split);
+  let iT, iO, iH, iL, iC;
+  if (/^\d{10,13}$/.test(head[0])) { rows = lines.map(split); iT = 0; iO = 1; iH = 2; iL = 3; iC = 4; }   // Binance klines without header
+  else {
+    const find = names => head.findIndex(h => names.some(n => h === n || h.includes(n)));
+    iT = find(['date', 'datum', 'time', 'snapped_at', 'timestamp']); iC = find(['close', 'schluss', 'price', 'preis']);
+    iO = find(['open', 'eröffnung']); iH = find(['high', 'hoch']); iL = find(['low', 'tief']);
+    const adj = head.findIndex(h => h.includes('adj')); if (adj >= 0 && head[iC] && !head[iC].includes('adj') && iC === adj) iC = adj;
+  }
+  if (iT < 0 || iC < 0) throw new Error('Keine Spalten für Datum und Schlusskurs gefunden. Die Kopfzeile braucht z. B. „Date“ und „Close“.');
+  const num = s => parseFloat(String(s).replace(/[^\d.,\-eE]/g, '').replace(/,(?=\d{3}(\D|$))/g, '').replace(',', '.'));
+  const bars = [];
+  for (const r of rows) {
+    const rawT = r[iT]; let t = /^\d{10,13}$/.test(rawT) ? (rawT.length === 10 ? +rawT * 1000 : +rawT) : Date.parse(rawT.replace(' UTC', 'Z'));
+    if (isNaN(t) && /^\d{1,2}\.\d{1,2}\.\d{4}/.test(rawT)) { const [d, m, y] = rawT.split(/[.\s]/); t = Date.UTC(+y, +m - 1, +d); }
+    const c = num(r[iC]); if (isNaN(t) || !(c > 0)) continue;
+    const o = iO >= 0 ? num(r[iO]) : c, h = iH >= 0 ? num(r[iH]) : c, l = iL >= 0 ? num(r[iL]) : c;
+    bars.push({ t, o: o > 0 ? o : c, h: h > 0 ? h : c, l: l > 0 ? l : c, c });
+  }
+  bars.sort((a, b) => a.t - b.t);
+  const out = bars.filter((b, i) => i === 0 || b.t !== bars[i - 1].t);
+  if (out.length < 60) throw new Error('Es wurden nur ' + out.length + ' gültige Zeilen erkannt. Es braucht mindestens 60.');
+  return out;
+}
+
+/* ---------------- indicators ---------------- */
+function sma(a, n) { const o = new Array(a.length).fill(NaN); let s = 0; for (let i = 0; i < a.length; i++) { s += a[i]; if (i >= n) s -= a[i - n]; if (i >= n - 1) o[i] = s / n; } return o; }
+function rollStd(a, n, m) { const o = new Array(a.length).fill(NaN); for (let i = n - 1; i < a.length; i++) { let s = 0; for (let k = i - n + 1; k <= i; k++) s += (a[k] - m[i]) ** 2; o[i] = Math.sqrt(s / n); } return o; }
+function rsi(a, n) {
+  const o = new Array(a.length).fill(NaN); let g = 0, l = 0;
+  for (let i = 1; i < a.length; i++) {
+    const d = a[i] - a[i - 1], up = Math.max(d, 0), dn = Math.max(-d, 0);
+    if (i <= n) { g += up / n; l += dn / n; if (i === n) o[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); }
+    else { g = (g * (n - 1) + up) / n; l = (l * (n - 1) + dn) / n; o[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); }
+  }
+  return o;
+}
+const prevMax = (a, i, n) => { let m = -Infinity; for (let k = Math.max(0, i - n); k < i; k++) m = Math.max(m, a[k]); return m; };
+const prevMin = (a, i, n) => { let m = Infinity; for (let k = Math.max(0, i - n); k < i; k++) m = Math.min(m, a[k]); return m; };
+
+/* ---------------- strategies: each returns the wanted position per day (1 = investiert, 0 = Cash) ---------------- */
+const STRATS = {
+  sma: {
+    name: 'Trendfolge: Durchschnitte kreuzen', desc: 'Kauft, wenn der schnelle gleitende Durchschnitt über dem langsamen liegt, und verkauft, wenn er darunter fällt.',
+    params: [{ k: 'fast', label: 'Schneller Schnitt (Tage)', v: 20, min: 2, max: 200, step: 1, grid: [5, 10, 15, 20, 30, 40, 50] }, { k: 'slow', label: 'Langsamer Schnitt (Tage)', v: 50, min: 5, max: 400, step: 1, grid: [20, 30, 50, 75, 100, 150, 200] }],
+    valid: p => p.fast < p.slow,
+    signal(b, p) { const c = b.map(x => x.c), f = sma(c, p.fast), s = sma(c, p.slow); return c.map((_, i) => (f[i] > s[i] ? 1 : 0)); }
+  },
+  rsi: {
+    name: 'Gegenbewegung: RSI', desc: 'Kauft, wenn der RSI überverkauft ist (unter der unteren Grenze), und verkauft, wenn er überkauft ist (über der oberen Grenze).',
+    params: [{ k: 'n', label: 'RSI-Periode (Tage)', v: 14, min: 2, max: 60, step: 1, grid: [7, 14, 21] }, { k: 'low', label: 'Kaufen unter', v: 30, min: 5, max: 50, step: 1, grid: [20, 25, 30, 35] }, { k: 'high', label: 'Verkaufen über', v: 70, min: 50, max: 95, step: 1, grid: [55, 60, 65, 70, 75] }],
+    valid: p => p.low < p.high,
+    signal(b, p) { const r = rsi(b.map(x => x.c), p.n); let s = 0; return r.map(v => { if (v < p.low) s = 1; else if (v > p.high) s = 0; return s; }); }
+  },
+  donchian: {
+    name: 'Ausbruch: Donchian-Kanal', desc: 'Kauft, wenn der Kurs über das Hoch der letzten N Tage steigt, und verkauft, wenn er unter das Tief der letzten M Tage fällt.',
+    params: [{ k: 'n', label: 'Einstieg: Hoch der letzten N Tage', v: 20, min: 2, max: 200, step: 1, grid: [10, 20, 30, 55] }, { k: 'm', label: 'Ausstieg: Tief der letzten M Tage', v: 10, min: 2, max: 200, step: 1, grid: [5, 10, 20] }],
+    valid: () => true,
+    signal(b, p) { const h = b.map(x => x.h), l = b.map(x => x.l); let s = 0; return b.map((x, i) => { if (i < p.n) return 0; if (x.c > prevMax(h, i, p.n)) s = 1; else if (x.c < prevMin(l, i, p.m)) s = 0; return s; }); }
+  },
+  boll: {
+    name: 'Gegenbewegung: Bollinger-Bänder', desc: 'Kauft, wenn der Kurs unter das untere Band fällt, und verkauft, sobald er wieder über die Mittellinie steigt.',
+    params: [{ k: 'n', label: 'Periode (Tage)', v: 20, min: 5, max: 100, step: 1, grid: [10, 20, 30] }, { k: 'k', label: 'Bandbreite (Standardabw.)', v: 2, min: 0.5, max: 4, step: 0.1, grid: [1.5, 2, 2.5] }],
+    valid: () => true,
+    signal(b, p) { const c = b.map(x => x.c), m = sma(c, p.n), sd = rollStd(c, p.n, m); let s = 0; return c.map((v, i) => { if (isNaN(m[i])) return 0; if (v < m[i] - p.k * sd[i]) s = 1; else if (v > m[i]) s = 0; return s; }); }
+  },
+  hold: { name: 'Nur Buy & Hold', desc: 'Kauft am ersten Tag und hält bis zum Ende. Zum Vergleich.', params: [], valid: () => true, signal: b => b.map(() => 1) }
+};
+
+/* ---------------- backtest engine ---------------- */
+function backtest(bars, sig, risk, from = 0, to = bars.length - 1) {
+  const fee = risk.fee / 100, slip = risk.slip / 100, sl = risk.sl / 100, tp = risk.tp / 100, size = Math.min(1, risk.size / 100);
+  let cash = risk.capital, qty = 0, entry = 0, entryI = 0, cost = 0, pending = 0, stopped = false, fees = 0, inPos = 0;
+  const n = to - from + 1, eq = new Float64Array(n), cashA = new Float64Array(n), qtyA = new Float64Array(n), trades = [], marks = [];
+  const buy = (i, px) => { const spend = cash * size, f = spend * fee; qty = (spend - f) / px; cash -= spend; fees += f; entry = px; entryI = i; cost = spend; marks.push({ i, side: 1, px, qty }); };
+  const sell = (i, px, why) => { const gross = qty * px, f = gross * fee; cash += gross - f; fees += f; trades.push({ inI: entryI, outI: i, inPx: entry, outPx: px, ret: (gross - f - cost) / cost, why }); marks.push({ i, side: -1, px, qty, why }); qty = 0; };
+  for (let i = from; i <= to; i++) {
+    const b = bars[i];
+    if (pending === 1 && qty === 0) buy(i, b.o * (1 + slip));
+    else if (pending === -1 && qty > 0) sell(i, b.o * (1 - slip), 'Signal');
+    pending = 0;
+    if (qty > 0 && sl > 0) { const sp = entry * (1 - sl); if (b.o <= sp) { sell(i, b.o * (1 - slip), 'Stop-Loss'); stopped = true; } else if (b.l <= sp) { sell(i, sp * (1 - slip), 'Stop-Loss'); stopped = true; } }
+    if (qty > 0 && tp > 0) { const tq = entry * (1 + tp); if (b.o >= tq) { sell(i, b.o * (1 - slip), 'Take-Profit'); stopped = true; } else if (b.h >= tq) { sell(i, tq * (1 - slip), 'Take-Profit'); stopped = true; } }
+    const want = sig[i] === 1 ? 1 : 0;
+    if (!want) stopped = false;
+    if (i < to) { if (want && qty === 0 && !stopped) pending = 1; else if (!want && qty > 0) pending = -1; }
+    const k = i - from; eq[k] = cash + qty * b.c; cashA[k] = cash; qtyA[k] = qty; if (qty > 0) inPos++;
+  }
+  const open = qty > 0 ? { inI: entryI, inPx: entry, ret: (qty * bars[to].c * (1 - fee) - cost) / cost } : null;
+  return { from, to, eq, cashA, qtyA, trades, marks, fees, exposure: inPos / n, open, capital: risk.capital };
+}
+function metrics(r) {
+  const eq = r.eq, n = eq.length, days = Math.max(1, (bars[r.to].t - bars[r.from].t) / 864e5);
+  const total = eq[n - 1] / r.capital - 1, cagr = Math.pow(Math.max(1e-9, eq[n - 1] / r.capital), 365 / days) - 1;
+  let peak = eq[0], mdd = 0, s = 0, s2 = 0;
+  const rets = [];
+  for (let i = 1; i < n; i++) { const d = eq[i] / eq[i - 1] - 1; rets.push(d); s += d; s2 += d * d; }
+  for (let i = 0; i < n; i++) { peak = Math.max(peak, eq[i]); mdd = Math.min(mdd, eq[i] / peak - 1); }
+  const mean = s / Math.max(1, rets.length), sd = Math.sqrt(Math.max(0, s2 / Math.max(1, rets.length) - mean * mean));
+  const all = r.trades.map(t => t.ret).concat(r.open ? [r.open.ret] : []);
+  const wins = all.filter(x => x > 0).length;
+  return { total, cagr, mdd, sharpe: sd > 0 ? mean / sd * Math.sqrt(365) : 0, trades: all.length, win: all.length ? wins / all.length : 0, avg: all.length ? all.reduce((a, b) => a + b, 0) / all.length : 0, fees: r.fees, exposure: r.exposure, end: eq[n - 1] };
+}
+
+/* ---------------- state ---------------- */
+const saved = store.get('state', {});
+const S = Object.assign({ src: 'sim', seed: 7, strat: 'sma', params: {}, capital: 10000, size: 100, fee: 0.1, slip: 0.05, sl: 0, tp: 0, view: 'bt' }, saved);
+let bars = [], csvBars = null, result = null, holdRes = null;
+const risk = () => ({ capital: Math.max(100, +S.capital || 10000), size: clamp(+S.size, 1, 100), fee: Math.max(0, +S.fee || 0), slip: Math.max(0, +S.slip || 0), sl: Math.max(0, +S.sl || 0), tp: Math.max(0, +S.tp || 0) });
+const holdRisk = () => Object.assign(risk(), { size: 100, sl: 0, tp: 0 });
+function clamp(v, a, b) { v = +v; return isNaN(v) ? a : Math.min(b, Math.max(a, v)); }
+function curParams() { const st = STRATS[S.strat], p = {}; for (const d of st.params) p[d.k] = clamp(S.params[S.strat + '.' + d.k] ?? d.v, d.min, d.max); return p; }
+const save = () => store.set('state', S);
+
+/* ---------------- charts ---------------- */
+const css = getComputedStyle(document.documentElement);
+const C = k => css.getPropertyValue('--' + k).trim();
+function prep(cv) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = +cv.getAttribute('height');
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + 'px';
+  const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+  x.font = '11px "IBM Plex Mono", monospace'; return { x, w, h };
+}
+function niceTicks(lo, hi, n = 4) { const span = hi - lo || 1, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0))), step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => span / s <= n) || 10 * mag; const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(v); return out; }
+function frame(x, w, h, lo, hi, t0, t1, fmtY, pad) {
+  x.strokeStyle = C('line'); x.fillStyle = C('mute'); x.lineWidth = 1;
+  for (const v of niceTicks(lo, hi)) { const y = pad.t + (1 - (v - lo) / (hi - lo)) * (h - pad.t - pad.b); x.beginPath(); x.moveTo(pad.l, y + 0.5); x.lineTo(w - pad.r, y + 0.5); x.stroke(); x.textAlign = 'right'; x.fillText(fmtY(v), pad.l - 6, y + 4); }
+  x.textAlign = 'center';
+  for (let k = 0; k <= 3; k++) { const t = t0 + (t1 - t0) * k / 3, px = pad.l + (w - pad.l - pad.r) * k / 3; x.fillText(new Date(t).toLocaleDateString('de-DE', { month: 'short', year: '2-digit', timeZone: 'UTC' }), clamp(px, pad.l + 20, w - pad.r - 20), h - 6); }
+}
+const kfmt = v => (Math.abs(v) >= 1e6 ? nf2.format(v / 1e6) + ' Mio' : Math.abs(v) >= 1000 ? nf0.format(v / 1000) + ' T' : nf0.format(v));
+function line(x, xs, ys, color, width = 1.5) { x.strokeStyle = color; x.lineWidth = width; x.beginPath(); let first = true; for (let i = 0; i < xs.length; i++) { if (isNaN(ys[i])) continue; if (first) { x.moveTo(xs[i], ys[i]); first = false; } else x.lineTo(xs[i], ys[i]); } x.stroke(); }
+function drawPrice(cv, bs, marks, from, to) {
+  const { x, w, h } = prep(cv), pad = { l: 58, r: 10, t: 10, b: 22 };
+  let lo = Infinity, hi = -Infinity; for (let i = from; i <= to; i++) { lo = Math.min(lo, bs[i].c); hi = Math.max(hi, bs[i].c); }
+  const m = (hi - lo) * 0.08; lo -= m; hi += m;
+  frame(x, w, h, lo, hi, bs[from].t, bs[to].t, kfmt, pad);
+  const X = i => pad.l + (i - from) / Math.max(1, to - from) * (w - pad.l - pad.r), Y = v => pad.t + (1 - (v - lo) / (hi - lo)) * (h - pad.t - pad.b);
+  const xs = [], ys = []; for (let i = from; i <= to; i++) { xs.push(X(i)); ys.push(Y(bs[i].c)); }
+  line(x, xs, ys, C('ink'), 1.2);
+  for (const mk of marks) {
+    if (mk.i < from || mk.i > to) continue;
+    const px = X(mk.i), py = Y(mk.px), up = mk.side > 0;
+    x.fillStyle = up ? C('up') : C('down'); x.beginPath();
+    if (up) { x.moveTo(px, py + 5); x.lineTo(px - 5, py + 13); x.lineTo(px + 5, py + 13); } else { x.moveTo(px, py - 5); x.lineTo(px - 5, py - 13); x.lineTo(px + 5, py - 13); }
+    x.fill();
+  }
+  return { X, Y };
+}
+function drawEquity(cv, r, hr) {
+  const { x, w, h } = prep(cv), pad = { l: 58, r: 10, t: 10, b: 22 }, ddH = 52, mainB = pad.b + ddH + 8;
+  let lo = Infinity, hi = -Infinity; for (const a of [r.eq, hr.eq]) for (const v of a) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  const m = (hi - lo) * 0.06; lo -= m; hi += m;
+  frame(x, w, h - ddH - 8, lo, hi, bars[r.from].t, bars[r.to].t, kfmt, { l: pad.l, r: pad.r, t: pad.t, b: pad.b - 0 });
+  const n = r.eq.length, X = k => pad.l + k / Math.max(1, n - 1) * (w - pad.l - pad.r), Y = v => pad.t + (1 - (v - lo) / (hi - lo)) * (h - ddH - 8 - pad.t - pad.b);
+  const xs = Array.from({ length: n }, (_, k) => X(k));
+  x.strokeStyle = C('mute'); x.setLineDash([3, 4]); x.beginPath(); x.moveTo(pad.l, Y(r.capital)); x.lineTo(w - pad.r, Y(r.capital)); x.stroke(); x.setLineDash([]);
+  line(x, xs, Array.from(hr.eq, Y), C('bh'), 1.4);
+  line(x, xs, Array.from(r.eq, Y), C('accent'), 2);
+  // drawdown strip
+  const top = h - ddH - 4; let peak = r.eq[0], worst = 0; const dd = Array.from(r.eq, v => { peak = Math.max(peak, v); const d = v / peak - 1; worst = Math.min(worst, d); return d; });
+  const scale = Math.min(-0.05, worst);
+  x.fillStyle = 'rgba(240,97,109,.28)'; x.beginPath(); x.moveTo(pad.l, top);
+  dd.forEach((d, k) => x.lineTo(xs[k], top + (d / scale) * (ddH - 6))); x.lineTo(w - pad.r, top); x.closePath(); x.fill();
+  x.fillStyle = C('mute'); x.textAlign = 'right'; x.fillText('0 %', pad.l - 6, top + 4); x.fillText(nf0.format(scale * 100) + ' %', pad.l - 6, top + ddH - 4);
+}
+
+/* ---------------- UI wiring ---------------- */
+const strSel = $('#strat');
+strSel.innerHTML = Object.entries(STRATS).map(([k, s]) => `<option value="${k}">${esc(s.name)}</option>`).join('');
+function renderParams() {
+  const st = STRATS[S.strat], p = curParams();
+  $('#stratDesc').textContent = st.desc;
+  $('#params').innerHTML = st.params.length ? `<div class="row2">${st.params.map(d => `<div class="field"><label for="p-${d.k}">${esc(d.label)}</label><input id="p-${d.k}" data-k="${d.k}" type="number" min="${d.min}" max="${d.max}" step="${d.step}" value="${p[d.k]}"></div>`).join('')}</div>` : '';
+  const bad = !st.valid(p);
+  if (bad) $('#params').insertAdjacentHTML('beforeend', '<p class="note down">Die Werte passen nicht zusammen, z. B. muss der schnelle Schnitt kürzer sein als der langsame.</p>');
+}
+function syncForm() {
+  $('#dataSrc').value = S.src; $('#seed').value = S.seed; strSel.value = S.strat;
+  for (const k of ['capital', 'size', 'fee', 'slip', 'sl', 'tp']) $('#' + k).value = S[k];
+  $('#simBox').hidden = S.src !== 'sim'; $('#csvBox').hidden = S.src !== 'csv';
+  renderParams();
+}
+function loadData() {
+  if (S.src === 'csv' && csvBars) bars = csvBars; else bars = simulate(+S.seed || 1);
+  const sim = !(S.src === 'csv' && csvBars);
+  $('#dataInfo').textContent = nf0.format(bars.length) + ' Tage';
+  $('#dataMsg').innerHTML = (sim ? '<span class="chip sim">Simuliert</span> ' : '') + esc(date(bars[0].t) + ' bis ' + date(bars[bars.length - 1].t)) + (sim ? '. Erfundene Kurse mit Bitcoin-typischen Phasen, keine echten Preise.' : '');
+}
+let timer = null;
+function schedule() { clearTimeout(timer); timer = setTimeout(run, 120); }
+function run() {
+  save();
+  const st = STRATS[S.strat], p = curParams();
+  if (!st.valid(p)) return;
+  const sig = st.signal(bars, p);
+  result = backtest(bars, sig, risk());
+  holdRes = backtest(bars, STRATS.hold.signal(bars), holdRisk());
+  renderBacktest(); resetReplay(); renderCode(); $('#optOut').innerHTML = '';
+}
+function metricCard(label, val, sub, c) { return `<div class="metric"><span>${label}</span><b class="${c || ''}">${val}</b>${sub ? `<small>${sub}</small>` : ''}</div>`; }
+function renderBacktest() {
+  const m = metrics(result), hm = metrics(holdRes), beat = m.total > hm.total, tie = Math.abs(m.total - hm.total) < 1e-9;
+  const sim = !(S.src === 'csv' && csvBars);
+  $('#verdict').innerHTML = `<b class="num ${cls(m.total)}">${pct(m.total)}</b><span>Bot · ${esc(STRATS[S.strat].name)}</span><span class="num" style="color:var(--bh)">Buy &amp; Hold ${pct(hm.total)}</span>
+    <span class="chip ${tie ? 'sim' : beat ? 'good' : 'bad'}">${tie ? 'gleich wie Buy & Hold' : beat ? 'schlägt Buy & Hold' : 'schlechter als Buy & Hold'}</span>${sim ? '<span class="chip sim">Simulierte Daten</span>' : ''}`;
+  $('#metrics').innerHTML = [
+    metricCard('Endwert', usd(m.end), 'Start ' + usd(result.capital)),
+    metricCard('Rendite pro Jahr', pct(m.cagr), 'B&H ' + pct(hm.cagr), cls(m.cagr)),
+    metricCard('Max. Drawdown', pct(m.mdd), 'B&H ' + pct(hm.mdd), 'down'),
+    metricCard('Sharpe-Ratio', nf2.format(m.sharpe), 'B&H ' + nf2.format(hm.sharpe), m.sharpe >= hm.sharpe ? 'up' : ''),
+    metricCard('Trades', nf0.format(m.trades), m.trades ? 'Ø ' + pct(m.avg) + ' pro Trade' : 'keine'),
+    metricCard('Trefferquote', m.trades ? nf0.format(m.win * 100) + ' %' : '–', 'Anteil Gewinn-Trades'),
+    metricCard('Gezahlte Gebühren', usd(m.fees), 'inkl. aller Orders'),
+    metricCard('Zeit investiert', nf0.format(m.exposure * 100) + ' %', 'sonst in USDT')
+  ].join('');
+  drawPrice($('#cPrice'), bars, result.marks, 0, bars.length - 1);
+  drawEquity($('#cEquity'), result, holdRes);
+  const rows = result.trades.slice().reverse().slice(0, 200).map(t => `<tr><td>${date(bars[t.inI].t)}</td><td>${date(bars[t.outI].t)}</td><td>${nf0.format(t.inPx)}</td><td>${nf0.format(t.outPx)}</td><td class="${cls(t.ret)}">${pct(t.ret)}</td><td>${t.why}</td></tr>`);
+  if (result.open) rows.unshift(`<tr><td>${date(bars[result.open.inI].t)}</td><td>offen</td><td>${nf0.format(result.open.inPx)}</td><td>${nf0.format(bars[bars.length - 1].c)}</td><td class="${cls(result.open.ret)}">${pct(result.open.ret)}</td><td>noch investiert</td></tr>`);
+  $('#trades').innerHTML = rows.join('') || '<tr><td colspan="6" style="text-align:left;font-family:var(--body);color:var(--mute)">Keine Trades in diesem Zeitraum.</td></tr>';
+  $('#tradeCount').textContent = m.trades ? nf0.format(m.trades) + ' Trades' : '';
+}
+
+/* ---------------- optimizer (train 70 % / test 30 %) ---------------- */
+function optimize() {
+  const st = STRATS[S.strat];
+  if (!st.params.length) { $('#optOut').innerHTML = '<p class="note">Buy &amp; Hold hat keine Parameter zum Optimieren.</p>'; return; }
+  const split = Math.floor(bars.length * 0.7), R = risk();
+  let combos = [{}];
+  for (const d of st.params) combos = combos.flatMap(c => d.grid.map(v => Object.assign({}, c, { [d.k]: v })));
+  combos = combos.filter(st.valid);
+  let best = null;
+  for (const p of combos) { const sig = st.signal(bars, p), m = metrics(backtest(bars, sig, R, 0, split)); if (!best || m.sharpe > best.m.sharpe) best = { p, m, sig }; }
+  const test = metrics(backtest(bars, best.sig, R, split, bars.length - 1));
+  const holdTest = metrics(backtest(bars, STRATS.hold.signal(bars), holdRisk(), split, bars.length - 1));
+  const holdTrain = metrics(backtest(bars, STRATS.hold.signal(bars), holdRisk(), 0, split));
+  const ptxt = st.params.map(d => `${esc(d.label)}: <b class="num">${best.p[d.k]}</b>`).join('<br>');
+  const drop = best.m.total > 0 && test.total < best.m.total * 0.3;
+  $('#optOut').innerHTML = `<div class="opt-out">
+      ${metricCard('Beste Einstellung', st.params.map(d => best.p[d.k]).join(' / '), st.params.map(d => d.k).join(' / '))}
+      ${metricCard('Training: ' + date(bars[0].t) + ' bis ' + date(bars[split].t), pct(best.m.total), 'B&H ' + pct(holdTrain.total), cls(best.m.total))}
+      ${metricCard('Test: ' + date(bars[split].t) + ' bis ' + date(bars[bars.length - 1].t), pct(test.total), 'B&H ' + pct(holdTest.total), cls(test.total))}
+    </div>
+    <p class="note" style="margin-top:8px">${ptxt}<br>${combos.length} Kombinationen getestet, bewertet nach Sharpe-Ratio.</p>
+    <div class="callout" style="margin-top:10px">${test.total > holdTest.total ? 'Im Testzeitraum hat die beste Einstellung Buy &amp; Hold geschlagen. Prüfe sie trotzdem im Robustheitstest, ein einzelner Zeitraum kann Zufall sein.' : drop ? 'Typisches Overfitting: Im Training sah die Einstellung stark aus, im unbekannten Testzeitraum blieb davon wenig übrig.' : 'Im Testzeitraum war Buy &amp; Hold besser. Das passiert bei den meisten Strategien, und genau deshalb testet man so.'}
+    <button class="btn small" id="applyBest" type="button" style="margin-left:8px">Einstellung übernehmen</button></div>`;
+  $('#applyBest').onclick = () => { for (const d of st.params) S.params[S.strat + '.' + d.k] = best.p[d.k]; renderParams(); run(); };
+}
+
+/* ---------------- robustness ---------------- */
+let robRuns = null;
+async function robustness() {
+  const st = STRATS[S.strat], p = curParams(); if (!st.valid(p)) return;
+  const R = risk(), HR = holdRisk(), out = [];
+  $('#robBtn').disabled = true;
+  for (let k = 0; k < 30; k++) {
+    const bs = simulate(1000 + k * 7919 + (+S.seed || 0)), keep = bars; bars = bs;
+    out.push({ s: metrics(backtest(bs, st.signal(bs, p), R)).total, h: metrics(backtest(bs, STRATS.hold.signal(bs), HR)).total, mdd: metrics(backtest(bs, st.signal(bs, p), R)).mdd });
+    bars = keep;
+    $('#robProg').style.width = ((k + 1) / 30 * 100) + '%';
+    if (k % 3 === 2) await new Promise(r => setTimeout(r, 0));
+  }
+  $('#robBtn').disabled = false; robRuns = out; drawRob();
+  const wins = out.filter(o => o.s > o.h).length, med = a => { const s = a.slice().sort((x, y) => x - y); return (s[14] + s[15]) / 2; };
+  const losses = out.filter(o => o.s < 0).length;
+  $('#robOut').innerHTML = `<b>${wins} von 30</b> Märkten: Bot besser als Buy &amp; Hold. Median Bot <b class="num ${cls(med(out.map(o => o.s)))}">${pct(med(out.map(o => o.s)))}</b>, Median Buy &amp; Hold <b class="num" style="color:var(--bh)">${pct(med(out.map(o => o.h)))}</b>. In ${losses} Märkten hat der Bot Geld verloren. Median-Drawdown des Bots: <b class="num down">${pct(med(out.map(o => o.mdd)))}</b>.<br><span class="note">${wins >= 20 ? 'Ein starkes Ergebnis in simulierten Märkten. Ob das in echten Daten hält, zeigt erst ein Test mit echten Kursen.' : wins >= 12 ? 'Gemischt: Mal besser, mal schlechter. Der Vorteil ist nicht verlässlich.' : 'Meist schlechter als Buy & Hold. Damit ist die Strategie in dieser Form kein Gewinner.'}</span>`;
+}
+function drawRob() {
+  const cv = $('#cRob'); const { x, w, h } = prep(cv), pad = { l: 58, r: 10, t: 10, b: 16 };
+  if (!robRuns) return;
+  const vals = robRuns.flatMap(o => [o.s, o.h]); let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals); const m = (hi - lo) * 0.08; lo -= m; hi += m;
+  const Y = v => pad.t + (1 - (v - lo) / (hi - lo)) * (h - pad.t - pad.b);
+  x.strokeStyle = C('line'); x.fillStyle = C('mute'); x.textAlign = 'right';
+  for (const v of niceTicks(lo, hi)) { const y = Y(v); x.beginPath(); x.moveTo(pad.l, y + 0.5); x.lineTo(w - pad.r, y + 0.5); x.stroke(); x.fillText(nf0.format(v * 100) + ' %', pad.l - 6, y + 4); }
+  const sorted = robRuns.slice().sort((a, b) => a.s - b.s), bw = (w - pad.l - pad.r) / sorted.length;
+  sorted.forEach((o, k) => {
+    const cx = pad.l + bw * (k + 0.5), y0 = Y(0), y1 = Y(o.s);
+    x.fillStyle = o.s > o.h ? C('accent') : 'rgba(242,179,61,.45)'; x.fillRect(cx - bw * 0.32, Math.min(y0, y1), bw * 0.64, Math.max(1, Math.abs(y1 - y0)));
+    x.fillStyle = C('bh'); x.beginPath(); x.arc(cx, Y(o.h), 3.2, 0, 7); x.fill();
+  });
+  x.strokeStyle = C('mute'); x.beginPath(); x.moveTo(pad.l, Y(0) + 0.5); x.lineTo(w - pad.r, Y(0) + 0.5); x.stroke();
+}
+
+/* ---------------- replay with paper money ---------------- */
+let rp = { i: 0, playing: false, acc: 0, logged: 0 };
+function resetReplay() { rp = { i: Math.min(30, bars.length - 1), playing: false, acc: 0, logged: 0 }; $('#log').innerHTML = ''; $('#playBtn').textContent = 'Start'; renderReplay(); }
+function renderReplay() {
+  if (!result) return;
+  const i = rp.i, b = bars[i], k = i - result.from;
+  const cash = result.cashA[k], qty = result.qtyA[k], eq = result.eq[k], hold = holdRes.eq[k];
+  const perf = eq / result.capital - 1, hp = hold / result.capital - 1;
+  $('#wallet').innerHTML = [
+    metricCard('USDT', nf2.format(cash), 'frei verfügbar'),
+    metricCard('Bitcoin', qty ? qty.toFixed(5) : '0', qty ? '≈ ' + usd(qty * b.c) : 'keine Position'),
+    metricCard('Kontowert', usd(eq), pct(perf), cls(perf)),
+    metricCard('Buy & Hold', usd(hold), pct(hp), cls(hp))
+  ].join('');
+  $('#liveDate').textContent = date(b.t) + ' · BTC ' + nf0.format(b.c) + ' $';
+  const from = Math.max(0, i - 150);
+  drawPrice($('#cLive'), bars, result.marks.filter(m => m.i <= i), from, Math.max(from + 1, i));
+  const log = $('#log');
+  while (rp.logged < result.marks.length && result.marks[rp.logged].i <= i) {
+    const m = result.marks[rp.logged++], d = document.createElement('div');
+    d.innerHTML = `<span style="color:var(--mute)">${date(bars[m.i].t)}</span> <b class="${m.side > 0 ? 'up' : 'down'}">${m.side > 0 ? 'KAUF' : 'VERKAUF'}</b> ${m.qty.toFixed(5)} BTC zu ${nf0.format(m.px)} $${m.why && m.why !== 'Signal' ? ' · ' + m.why : ''}`;
+    log.prepend(d);
+  }
+}
+function tick(dt) {
+  if (rp.playing && result) {
+    rp.acc += dt * +$('#speed').value;
+    let moved = false;
+    while (rp.acc >= 1 && rp.i < bars.length - 1) { rp.acc -= 1; rp.i++; moved = true; }
+    if (rp.i >= bars.length - 1) { rp.playing = false; $('#playBtn').textContent = 'Fertig'; }
+    if (moved) renderReplay();
+  }
+}
+let last = performance.now();
+function loop(t) { tick(Math.min(0.1, (t - last) / 1000)); last = t; requestAnimationFrame(loop); }
+
+/* ---------------- python export ---------------- */
+function renderCode() {
+  const p = curParams(), R = risk();
+  const sigs = {
+    sma: `def signal(closes, highs, lows, state):\n    if len(closes) < ${p.slow}:\n        return 0\n    fast = sum(closes[-${p.fast}:]) / ${p.fast}\n    slow = sum(closes[-${p.slow}:]) / ${p.slow}\n    return 1 if fast > slow else 0`,
+    rsi: `def rsi(closes, n=${p.n}):\n    gains, losses = 0.0, 0.0\n    for i in range(1, n + 1):\n        d = closes[i] - closes[i - 1]\n        gains += max(d, 0) / n\n        losses += max(-d, 0) / n\n    for i in range(n + 1, len(closes)):\n        d = closes[i] - closes[i - 1]\n        gains = (gains * (n - 1) + max(d, 0)) / n\n        losses = (losses * (n - 1) + max(-d, 0)) / n\n    return 100.0 if losses == 0 else 100 - 100 / (1 + gains / losses)\n\ndef signal(closes, highs, lows, state):\n    value = rsi(closes)\n    if value < ${p.low}:\n        return 1\n    if value > ${p.high}:\n        return 0\n    return state`,
+    donchian: `def signal(closes, highs, lows, state):\n    if len(closes) <= ${p.n}:\n        return 0\n    if closes[-1] > max(highs[-${p.n + 1}:-1]):\n        return 1\n    if closes[-1] < min(lows[-${p.m + 1}:-1]):\n        return 0\n    return state`,
+    boll: `def signal(closes, highs, lows, state):\n    window = closes[-${p.n}:]\n    mean = sum(window) / len(window)\n    std = (sum((c - mean) ** 2 for c in window) / len(window)) ** 0.5\n    if closes[-1] < mean - ${p.k} * std:\n        return 1\n    if closes[-1] > mean:\n        return 0\n    return state`,
+    hold: `def signal(closes, highs, lows, state):\n    return 1`
+  };
+  const code = `# Bot-Labor Export: Papiergeld-Bot fuer BTC/USDT (Tageskerzen)
+# Strategie: ${STRATS[S.strat].name}
+# Es wird kein echtes Geld bewegt. Kursdaten kommen von der oeffentlichen Binance-Schnittstelle.
+import time
+import ccxt
+
+SYMBOL = "BTC/USDT"
+TIMEFRAME = "1d"
+START_USDT = ${R.capital}
+FEE = ${R.fee / 100}         # Gebuehr pro Order
+POSITION = ${R.size / 100}       # Anteil des Guthabens pro Trade
+STOP_LOSS = ${R.sl / 100}        # 0 = aus
+TAKE_PROFIT = ${R.tp / 100}      # 0 = aus
+
+exchange = ccxt.binance()   # nur oeffentliche Daten, kein API-Schluessel noetig
+
+${sigs[S.strat]}
+
+usdt, btc, entry, state, last_candle = START_USDT, 0.0, 0.0, 0, None
+
+while True:
+    candles = exchange.fetch_ohlcv(SYMBOL, TIMEFRAME, limit=400)
+    closed = candles[:-1]                       # nur abgeschlossene Tage verwenden
+    if closed[-1][0] != last_candle:
+        last_candle = closed[-1][0]
+        closes = [c[4] for c in closed]
+        highs = [c[2] for c in closed]
+        lows = [c[3] for c in closed]
+        price = candles[-1][1]                   # Eroeffnungskurs des neuen Tages
+
+        if btc > 0 and STOP_LOSS and lows[-1] <= entry * (1 - STOP_LOSS):
+            usdt += btc * price * (1 - FEE); btc = 0.0; state = 0
+            print("Stop-Loss ausgeloest")
+        if btc > 0 and TAKE_PROFIT and highs[-1] >= entry * (1 + TAKE_PROFIT):
+            usdt += btc * price * (1 - FEE); btc = 0.0; state = 0
+            print("Take-Profit erreicht")
+
+        state = signal(closes, highs, lows, state)
+        if state == 1 and btc == 0:
+            spend = usdt * POSITION
+            btc = spend * (1 - FEE) / price
+            usdt -= spend
+            entry = price
+            print(f"KAUF  {btc:.5f} BTC zu {price:,.0f} $")
+        elif state == 0 and btc > 0:
+            usdt += btc * price * (1 - FEE)
+            print(f"VERKAUF zu {price:,.0f} $")
+            btc = 0.0
+
+        value = usdt + btc * price
+        print(f"Kontowert: {value:,.2f} USDT ({(value / START_USDT - 1) * 100:+.2f} %)")
+    time.sleep(3600)
+`;
+  $('#code').textContent = code;
+}
+
+/* ---------------- events ---------------- */
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => showView(t.dataset.view)));
+function showView(v) {
+  S.view = v; save();
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.view === v));
+  for (const k of ['bt', 'rob', 'live', 'code']) $('#v-' + k).hidden = k !== v;
+  if (v === 'bt' && result) renderBacktest();
+  if (v === 'live') renderReplay();
+  if (v === 'rob') drawRob();
+}
+$('#dataSrc').addEventListener('change', e => { S.src = e.target.value; syncForm(); loadData(); run(); });
+$('#seed').addEventListener('change', e => { S.seed = Math.max(1, Math.round(+e.target.value || 1)); loadData(); run(); });
+$('#newSim').addEventListener('click', () => { S.seed = Math.floor(Math.random() * 99999) + 1; $('#seed').value = S.seed; loadData(); run(); });
+$('#csvFile').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { try { csvBars = parseCSV(String(rd.result)); loadData(); run(); } catch (err) { $('#dataMsg').innerHTML = '<span class="down">' + esc(err.message) + '</span>'; } };
+  rd.readAsText(f);
+});
+strSel.addEventListener('change', e => { S.strat = e.target.value; renderParams(); run(); });
+$('#params').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; S.params[S.strat + '.' + k] = +e.target.value; const st = STRATS[S.strat]; const bad = !st.valid(curParams()); const n = $('#params .note'); if (bad && !n) $('#params').insertAdjacentHTML('beforeend', '<p class="note down">Die Werte passen nicht zusammen, z. B. muss der schnelle Schnitt kürzer sein als der langsame.</p>'); if (!bad && n) n.remove(); schedule(); });
+for (const k of ['capital', 'size', 'fee', 'slip', 'sl', 'tp']) $('#' + k).addEventListener('input', e => { S[k] = +e.target.value; schedule(); });
+$('#optBtn').addEventListener('click', optimize);
+$('#robBtn').addEventListener('click', robustness);
+$('#playBtn').addEventListener('click', () => { if (rp.i >= bars.length - 1) resetReplay(); rp.playing = !rp.playing; $('#playBtn').textContent = rp.playing ? 'Pause' : 'Weiter'; });
+$('#resetBtn').addEventListener('click', resetReplay);
+$('#copyBtn').addEventListener('click', () => {
+  const t = $('#code').textContent, b = $('#copyBtn');
+  const sel = () => { const r = document.createRange(); r.selectNodeContents($('#code')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Markiert, jetzt kopieren'; };
+  try { navigator.clipboard.writeText(t).then(() => { b.textContent = 'Kopiert'; setTimeout(() => { b.textContent = 'Code kopieren'; }, 1600); }, sel); } catch (e) { sel(); }
+});
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (S.view === 'bt' && result) renderBacktest(); if (S.view === 'live') renderReplay(); if (S.view === 'rob') drawRob(); }, 150); });
+
+/* ---------------- boot ---------------- */
+if (S.src === 'csv') S.src = 'sim';     // CSV files are not kept between visits
+syncForm(); loadData(); run(); showView(S.view || 'bt');
+requestAnimationFrame(loop);
+window.__botlabor = { simulate, backtest, metrics, STRATS, get bars() { return bars; } };
+})();
+</script>
